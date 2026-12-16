@@ -18,7 +18,7 @@
   var SSP = (window.SSP = window.SSP || {});
 
   /** site key ของ reCAPTCHA v3 (ค่าสาธารณะ ไม่ใช่รหัสลับ) — เว้นว่าง = ใช้ MockProvider */
-  var RECAPTCHA_SITE_KEY = '';
+  var RECAPTCHA_SITE_KEY = '6LdxW0kuAAAAAFQeTWUp7W5FbQm5AFw30OnQJmIb';
   /** รุ่นของ Gemini ที่ใช้ (ฟรีบนแพ็กเกจ Spark และอ่าน PDF ได้) */
   var GEMINI_MODEL = 'gemini-3.8-flash';
   var SDK = 'https://www.gstatic.com/firebasejs/13.5.1/';
