@@ -13,6 +13,16 @@
    - กด **"เข้าใช้บัญชีตัวอย่าง"** เพื่อโหลดข้อมูลตัวอย่าง (4 วิชา, 3 การสอบ, งาน 8 ชิ้น, ประวัติ Pomodoro 14 วัน, flashcard 12 ใบ) เหมาะสำหรับนำเสนอครู ข้อมูลตัวอย่างจะถูกสร้างใหม่ทุกครั้งที่กด เพื่อให้วันที่สัมพันธ์กับวันนี้
 3. ต้องต่ออินเทอร์เน็ตเพื่อโหลดฟอนต์ Figtree และ Noto Sans Thai จาก Google Fonts ถ้าไม่มีเน็ต แอปยังใช้ได้แต่ฟอนต์จะเป็นฟอนต์ของเครื่อง
 
+
+## ลิงก์ออนไลน์และบัญชีผู้ใช้
+
+- เว็บ: https://eoswda.github.io/smart-study-planner/
+- เปิดผ่านเว็บ: สมัคร/เข้าสู่ระบบด้วยอีเมล + รหัสผ่าน ผ่าน **Firebase Authentication** (Firebase เก็บรหัสผ่าน แอปไม่ได้เก็บเอง) ข้อมูลซิงก์กับ **Cloud Firestore** ที่ `users/<uid>/data/<ชื่อข้อมูล>` เข้าจากเครื่องไหนก็เห็นข้อมูลเดิม
+- เปิดไฟล์ `index.html` ตรงๆ (file://) หรือโหลด Firebase ไม่ได้: ใช้โหมดเก็บในเครื่องแบบเดิม (ชื่อ + อีเมล ไม่มีรหัสผ่าน)
+- บัญชีตัวอย่างเก็บในเครื่องเสมอ
+- กฎความปลอดภัยของ Firestore อยู่ในไฟล์ `firestore.rules` (ต้องคัดลอกไปวางใน Firebase Console → Firestore → Rules แล้วกด Publish)
+- ค่า `FIREBASE_CONFIG` ใน `js/storage.js` ไม่ใช่รหัสลับ ความปลอดภัยของข้อมูลมาจาก Firestore Rules
+
 ## หน้าต่างๆ
 
 | เส้นทาง | หน้า | สิ่งที่ทำได้ |
@@ -80,18 +90,14 @@ old/                 ไฟล์เวอร์ชันก่อนหน้�
 
 ไม่ใช้ ES modules และไม่ fetch ไฟล์ในเครื่อง เพราะต้องเปิดผ่าน `file://` ได้ ทุกไฟล์เป็น `<script>` แบบ classic เรียงตามลำดับ โค้ดทั้งหมดอยู่ใต้ `window.SSP`
 
-## วิธีเชื่อม Firebase ในอนาคต
+## การทำงานของ Firebase ในแอป
 
-การอ่าน/เขียนข้อมูลทั้งหมดผ่าน `js/storage.js` (`SSP.Store.get / set / remove`) และ key มี prefix ตาม user id อยู่แล้ว (`ssp:<userId>:<ชื่อข้อมูล>`) จึงแก้แค่ไฟล์นี้กับ `js/auth.js`
+การอ่าน/เขียนข้อมูลทั้งหมดยังผ่าน `js/storage.js` (`SSP.Store.get / set / remove`) หน้าอื่นจึงไม่ต้องแก้
 
-1. สร้างโปรเจกต์ที่ [Firebase Console](https://console.firebase.google.com) เปิด Authentication และ Cloud Firestore
-2. ใส่ Firebase SDK แบบ compat ใน `index.html` ก่อน `js/storage.js` (ต้องเพิ่ม CDN ของ Google จึงควรขออนุมัติก่อน)
-3. แก้ `js/storage.js`
-   - ตอนเริ่มแอป โหลดเอกสาร `users/<uid>` จาก Firestore มาเก็บใน cache ในหน่วยความจำ
-   - `get` อ่านจาก cache (ยังเป็นฟังก์ชันแบบ sync เหมือนเดิม หน้าอื่นจึงไม่ต้องแก้)
-   - `set` เขียนลง cache แล้วส่งขึ้น Firestore ทีหลัง เช่น `db.collection('users').doc(uid).set({ [name]: value }, { merge: true })`
-4. แก้ `js/auth.js` ให้ `signIn` ใช้ Firebase Authentication (เช่น อีเมลลิงก์ หรือ Google Sign-In) แทนการจำชื่อ+อีเมลในเครื่อง
-5. ตั้ง Firestore Security Rules ให้ผู้ใช้อ่าน/เขียนได้เฉพาะเอกสารของตัวเอง
+- `SSP.Cloud.init()` เปิดใช้ Firebase เมื่อเปิดผ่าน http/https และโหลด SDK สำเร็จ
+- ตอนเข้าสู่ระบบ `SSP.Cloud.pull(uid)` ดึงทุกเอกสารใน `users/<uid>/data` ลง localStorage (ใช้เป็น cache)
+- `Store.set` เขียน cache ทันที แล้วส่งขึ้น Firestore หลังหน่วง 600ms (`SSP.Cloud.push`) ตอนออกจากระบบจะส่งที่ค้างทั้งหมด (`SSP.Cloud.flush`)
+- `js/auth.js` มี `cloudSignIn`, `cloudSignUp`, `resetPassword`, `startCloud`
 
 ## วิธีเชื่อม AI จริงในอนาคต
 

@@ -26,6 +26,11 @@
   <div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>
   <div id="live-assertive" class="sr-only" role="alert" aria-live="assertive"></div>
 
+  <!-- Firebase (บัญชีออนไลน์ + ซิงก์ข้อมูล) — ถ้าโหลดไม่ได้หรือเปิดผ่าน file:// แอปจะใช้โหมดเก็บในเครื่อง -->
+  <script src="https://www.gstatic.com/firebasejs/12.7.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.7.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/12.7.0/firebase-firestore-compat.js"></script>
+
   <!-- โหลดแบบ classic script ตามลำดับ (ไม่ใช้ ES modules เพื่อให้เปิดผ่าน file:// ได้) -->
   <script src="js/storage.js"></script>
   <script src="js/math.js"></script>

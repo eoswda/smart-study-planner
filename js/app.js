@@ -402,6 +402,8 @@
     { route: 'settings', label: 'ตั้งค่า', icon: 'settings' }
   ];
   var DEMO_TEXT = 'โหมดสาธิต — ข้อมูลเก็บในเบราว์เซอร์นี้เท่านั้น';
+  var CLOUD_TEXT = 'บัญชีออนไลน์ — ข้อมูลซิงก์กับคลาวด์ เข้าจากเครื่องไหนก็ได้';
+  function badgeText() { return SSP.auth.current && SSP.auth.current.cloud ? CLOUD_TEXT : DEMO_TEXT; }
 
   function initials(name) { return esc(String(name || '?').trim().charAt(0).toUpperCase()); }
 
@@ -449,8 +451,8 @@
 
   function logout() {
     if (SSP.pomodoro) SSP.pomodoro.stopTicker();
-    SSP.auth.signOut();
-    location.hash = '';
+    SSP.auth.signOut().catch(function (e) { console.error(e); });
+    history.replaceState(null, '', location.pathname + location.search);
     renderLogin();
   }
 
@@ -468,11 +470,40 @@
   }
 
   /* =========================================================
-     หน้า Login (โหมดสาธิต)
+     หน้า Login
+     - เปิดผ่านเว็บ: บัญชีออนไลน์ (Firebase) อีเมล + รหัสผ่าน
+     - เปิดผ่าน file://: โหมดเก็บในเครื่อง ชื่อ + อีเมล
      ========================================================= */
+  var loginMode = 'signin';
+
   function renderLogin() {
     document.title = 'เข้าสู่ระบบ · Smart Study Planner';
+    var cloud = SSP.auth.cloudAvailable();
+    var signup = loginMode === 'signup';
     var root = document.getElementById('root');
+    var form;
+    if (cloud) {
+      form =
+        '<div class="segmented login-tabs" role="group" aria-label="เลือกการทำงาน">' +
+          '<button type="button" data-mode="signin" aria-pressed="' + !signup + '">เข้าสู่ระบบ</button>' +
+          '<button type="button" data-mode="signup" aria-pressed="' + signup + '">สมัครใช้งาน</button></div>' +
+        '<form class="stack login-form" novalidate>' +
+          (signup ? '<div class="field"><label for="lg-name">ชื่อ</label><input class="input" id="lg-name" name="name" autocomplete="name" placeholder="เช่น สมหญิง" maxlength="40"></div>' : '') +
+          '<div class="field"><label for="lg-email">อีเมล</label><input class="input" id="lg-email" name="email" type="email" autocomplete="email" placeholder="name@school.ac.th"></div>' +
+          '<div class="field"><label for="lg-pass">รหัสผ่าน</label><input class="input" id="lg-pass" name="password" type="password" autocomplete="' + (signup ? 'new-password' : 'current-password') + '" placeholder="' + (signup ? 'อย่างน้อย 6 ตัวอักษร' : '') + '"></div>' +
+          '<button type="submit" class="btn btn-primary btn-block">' + (signup ? 'สร้างบัญชี' : 'เข้าสู่ระบบ') + '</button>' +
+          (signup ? '<p class="field-hint">รหัสผ่านถูกเก็บโดย Firebase Authentication แอปนี้ไม่ได้เก็บรหัสผ่านเอง</p>'
+                  : '<button type="button" class="btn btn-ghost btn-sm" data-reset style="align-self:center">ลืมรหัสผ่าน?</button>') +
+        '</form>';
+    } else {
+      form =
+        '<form class="stack login-form" novalidate>' +
+          '<div class="field"><label for="lg-name">ชื่อ</label><input class="input" id="lg-name" name="name" autocomplete="name" placeholder="เช่น สมหญิง" maxlength="40"></div>' +
+          '<div class="field"><label for="lg-email">อีเมล</label><input class="input" id="lg-email" name="email" type="email" autocomplete="email" placeholder="name@school.ac.th"></div>' +
+          '<button type="submit" class="btn btn-primary btn-block">เข้าสู่ระบบ / สมัครใช้งาน</button>' +
+          '<p class="field-hint">เปิดจากไฟล์ในเครื่อง: ไม่ต้องใช้รหัสผ่าน ข้อมูลเก็บในเบราว์เซอร์นี้ ถ้าอีเมลนี้เคยใช้แล้วจะเข้าบัญชีเดิม</p>' +
+        '</form>';
+    }
     root.innerHTML =
       '<main class="login" id="main">' +
         '<div class="login-glow" aria-hidden="true"></div>' +
@@ -481,26 +512,56 @@
           '<p class="page-eyebrow">Smart Study Planner</p>' +
           '<h1 class="login-title" id="login-title">อ่านให้ถูกเวลา<br>จำได้นานกว่าเดิม</h1>' +
           '<p class="page-desc login-desc">จัดลำดับวิชาด้วยค่าเฉลี่ยถ่วงน้ำหนัก และวางรอบทบทวนตามเส้นโค้งการลืม</p>' +
-          '<form class="stack login-form" novalidate>' +
-            '<div class="field"><label for="lg-name">ชื่อ</label><input class="input" id="lg-name" name="name" autocomplete="name" placeholder="เช่น สมหญิง" maxlength="40"></div>' +
-            '<div class="field"><label for="lg-email">อีเมล</label><input class="input" id="lg-email" name="email" type="email" autocomplete="email" placeholder="name@school.ac.th"></div>' +
-            '<button type="submit" class="btn btn-primary btn-block">เข้าสู่ระบบ / สมัครใช้งาน</button>' +
-            '<p class="field-hint">ไม่ต้องใช้รหัสผ่าน ถ้าอีเมลนี้เคยใช้แล้วจะเข้าบัญชีเดิม</p>' +
-          '</form>' +
+          form +
           '<div class="login-or"><span>หรือ</span></div>' +
           '<button type="button" class="btn btn-block" data-demo>' + icon('sparkle') + 'เข้าใช้บัญชีตัวอย่าง</button>' +
-          '<p class="field-hint" style="text-align:center">โหลดข้อมูลตัวอย่างชุดใหม่ทุกครั้งที่กด</p>' +
-          '<p class="demo-badge login-badge" role="note"><span class="dot" aria-hidden="true"></span>' + DEMO_TEXT + '</p>' +
+          '<p class="field-hint" style="text-align:center">บัญชีตัวอย่างเก็บข้อมูลในเครื่องนี้ และโหลดข้อมูลชุดใหม่ทุกครั้งที่กด</p>' +
+          '<p class="demo-badge login-badge" role="note"><span class="dot" aria-hidden="true"></span>' + (cloud ? 'บัญชีออนไลน์ซิงก์ข้อมูลผ่าน Firebase' : DEMO_TEXT) + '</p>' +
         '</section>' +
       '</main>';
 
-    var form = root.querySelector('form');
-    form.addEventListener('submit', function (e) {
+    var formEl = root.querySelector('form');
+    root.querySelectorAll('[data-mode]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        loginMode = b.getAttribute('data-mode');
+        renderLogin();
+        var t = document.querySelector('[data-mode="' + loginMode + '"]');
+        if (t) t.focus();
+      });
+    });
+    formEl.addEventListener('submit', function (e) {
       e.preventDefault();
-      var v = formData(form);
-      var res = SSP.auth.signIn(v.name, v.email);
-      if (!res.ok) { showErrors(form, res.errors); return; }
-      startApp(res.isNew ? 'ยินดีต้อนรับ ' + res.user.name + ' — เริ่มจากเพิ่มวิชาในหน้าแผนการเรียน' : 'ยินดีต้อนรับกลับ ' + res.user.name);
+      var v = formData(formEl);
+      if (!cloud) {
+        var res = SSP.auth.signIn(v.name, v.email);
+        if (!res.ok) { showErrors(formEl, res.errors); return; }
+        startApp(res.isNew ? 'ยินดีต้อนรับ ' + res.user.name + ' — เริ่มจากเพิ่มวิชาในหน้าแผนการเรียน' : 'ยินดีต้อนรับกลับ ' + res.user.name);
+        return;
+      }
+      var mode = signup ? 'signup' : 'signin';
+      var errors = SSP.auth.validate(v, mode);
+      if (!showErrors(formEl, errors)) return;
+      var btn = formEl.querySelector('[type="submit"]');
+      setLoading(btn, true);
+      var p = signup ? SSP.auth.cloudSignUp(v.name, v.email, v.password) : SSP.auth.cloudSignIn(v.email, v.password);
+      p.then(function (r) {
+        setLoading(btn, false);
+        if (!r.ok) { flashError(btn); showErrors(formEl, r.errors); return; }
+        startApp(r.isNew ? 'สร้างบัญชีแล้ว ยินดีต้อนรับ ' + r.user.name + ' — เริ่มจากเพิ่มวิชาในหน้าแผนการเรียน' : 'ยินดีต้อนรับกลับ ' + r.user.name);
+        if (r.syncError) toast(r.syncError, 'error');
+      });
+    });
+    var reset = root.querySelector('[data-reset]');
+    if (reset) reset.addEventListener('click', function () {
+      var email = formEl.elements.email.value;
+      var errs = SSP.auth.validate({ name: 'x', email: email }, 'local');
+      if (errs.email) { showErrors(formEl, { email: 'กรอกอีเมลก่อน แล้วกด "ลืมรหัสผ่าน?" อีกครั้ง' }); return; }
+      setLoading(reset, true);
+      SSP.auth.resetPassword(email).then(function (r) {
+        setLoading(reset, false);
+        if (!r.ok) { showErrors(formEl, r.errors); return; }
+        toast('ส่งลิงก์ตั้งรหัสผ่านใหม่ไปที่ ' + email + ' แล้ว (ดูในกล่องจดหมายขยะด้วย)', 'success');
+      });
     });
     root.querySelector('[data-demo]').addEventListener('click', function (e) {
       var b = e.currentTarget;
@@ -510,8 +571,13 @@
         catch (err) { console.error(err); setLoading(b, false); flashError(b); }
       }, 350);
     });
-    var first = root.querySelector('#lg-name');
-    if (first) first.focus();
+    var first = root.querySelector('#lg-name') || root.querySelector('#lg-email');
+    if (first && !root.querySelector('[data-mode]:focus')) first.focus();
+  }
+
+  function renderLoading() {
+    document.getElementById('root').innerHTML = '<main class="login" id="main" aria-busy="true"><div class="login-glow" aria-hidden="true"></div>' +
+      '<section class="login-card" style="align-items:center"><span class="brand-mark login-mark">' + icon('logo') + '</span><p class="muted" role="status">กำลังโหลดบัญชี…</p></section></main>';
   }
 
   function startApp(welcome) {
@@ -530,8 +596,26 @@
      ========================================================= */
   function boot() {
     window.addEventListener('hashchange', function () { if (SSP.auth.current) SSP.router.render(); });
-    if (SSP.auth.restore()) startApp();
-    else renderLogin();
+    var saved = SSP.auth.savedSession();
+    if (!SSP.Cloud.init()) {
+      // เปิดผ่าน file:// หรือโหลด Firebase ไม่ได้ → โหมดเก็บในเครื่อง
+      if (saved && saved.cloud) SSP.Store.remove('session', { global: true });
+      if (SSP.auth.restore()) startApp(); else renderLogin();
+      return;
+    }
+    if (SSP.auth.restore()) { startApp(); return; }   // บัญชีตัวอย่าง/บัญชีในเครื่อง
+    renderLoading();
+    // รอ Firebase บอกสถานะการล็อกอินครั้งแรก (กู้ session หลังรีเฟรช)
+    var first = true;
+    SSP.Cloud.auth.onAuthStateChanged(function (fbUser) {
+      if (!first) return;
+      first = false;
+      if (!fbUser) { renderLogin(); return; }
+      SSP.auth.startCloud(fbUser).then(function (r) {
+        startApp();
+        if (r.syncError) toast(r.syncError, 'error');
+      });
+    });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();

@@ -11,6 +11,8 @@
 .login-title { font-size: var(--font-size-display); line-height: 1.15; letter-spacing: -0.02em; }
 .login-desc { margin-top: 0; margin-bottom: var(--space-2); }
 .login-form { margin-top: var(--space-1a); }
+.login-tabs { display: flex; align-self: stretch; }
+.login-tabs button { flex: 1; min-height: var(--touch-target); }
 .login-or { display: flex; align-items: center; gap: var(--space-2); color: var(--color-text-secondary); font-size: var(--font-size-xs); }
 .login-or::before, .login-or::after { content: ""; flex: 1; height: 1px; background: var(--color-border-default); }
 .login-badge { align-self: center; margin-top: var(--space-2); }

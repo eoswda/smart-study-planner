@@ -47,7 +47,7 @@
           '<form class="stack" data-form="profile" novalidate>' +
             '<div class="field"><label for="st-name">ชื่อที่แสดง</label><input class="input" id="st-name" name="name" maxlength="40" value="' + esc(user.name) + '"></div>' +
             '<div class="field"><span class="field-label">อีเมล</span><p class="truncate">' + esc(user.email) + '</p></div>' +
-            '<p class="demo-badge" role="note"><span class="dot" aria-hidden="true"></span>โหมดสาธิต — ข้อมูลเก็บในเบราว์เซอร์นี้เท่านั้น</p>' +
+            '<p class="demo-badge" role="note"><span class="dot" aria-hidden="true"></span>' + (user.cloud ? 'บัญชีออนไลน์ — ข้อมูลซิงก์กับคลาวด์ (Firebase)' : 'โหมดสาธิต — ข้อมูลเก็บในเบราว์เซอร์นี้เท่านั้น') + '</p>' +
             '<div class="form-actions" style="margin-top:0"><button type="button" class="btn btn-danger" data-action="logout">' + icon('logout') + 'ออกจากระบบ</button><button type="submit" class="btn btn-primary">บันทึกชื่อ</button></div>' +
           '</form></section>' +
       '</div>';
