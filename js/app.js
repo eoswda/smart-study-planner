@@ -4,6 +4,7 @@
 (function () {
   'use strict';
   var SSP = (window.SSP = window.SSP || {});
+  var _t = function (k, v) { return SSP.t(k, v); };   // ข้อความหน้าจอผ่าน i18n
   var Store = SSP.Store;
   var M = SSP.math;
 
@@ -61,15 +62,15 @@
     return String(s === undefined || s === null ? '' : s)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
-  function fmtNum(n, d) { return Number(n).toLocaleString('th-TH', { minimumFractionDigits: d || 0, maximumFractionDigits: d === undefined ? 2 : d }); }
-  function fmtDate(d, opts) { return new Date(d).toLocaleDateString('th-TH', opts || { day: 'numeric', month: 'short', year: '2-digit' }); }
-  function fmtDateLong(d) { return new Date(d).toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); }
-  function fmtTime(d) { return new Date(d).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' }); }
+  function fmtNum(n, d) { return Number(n).toLocaleString(SSP.i18n.locale(), { minimumFractionDigits: d || 0, maximumFractionDigits: d === undefined ? 2 : d }); }
+  function fmtDate(d, opts) { return new Date(d).toLocaleDateString(SSP.i18n.locale(), opts || { day: 'numeric', month: 'short', year: '2-digit' }); }
+  function fmtDateLong(d) { return new Date(d).toLocaleDateString(SSP.i18n.locale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); }
+  function fmtTime(d) { return new Date(d).toLocaleTimeString(SSP.i18n.locale(), { hour: '2-digit', minute: '2-digit' }); }
   function fmtMinutes(min) {
     min = Math.round(min);
     var h = Math.floor(min / 60), m = min % 60;
-    if (!h) return m + ' นาที';
-    return h + ' ชม.' + (m ? ' ' + m + ' นาที' : '');
+    if (!h) return m + (' ' + _t('นาที'));
+    return h + (' ' + _t('ชม.')) + (m ? ' ' + m + (' ' + _t('นาที')) : '');
   }
   function toDateInput(d) { return M.dayKey(d); }
   function toTimeInput(d) { var x = new Date(d); return String(x.getHours()).padStart(2, '0') + ':' + String(x.getMinutes()).padStart(2, '0'); }
@@ -77,8 +78,8 @@
   function addDays(d, n) { var x = new Date(d); x.setDate(x.getDate() + n); return x; }
   /** วันจันทร์ของสัปดาห์ */
   function startOfWeek(d) { var x = startOfDay(d); var wd = (x.getDay() + 6) % 7; return addDays(x, -wd); }
-  var DAY_NAMES = ['จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์', 'อาทิตย์'];
-  var DAY_SHORT = ['จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.', 'อา.'];
+  var DAY_NAMES = [_t('จันทร์'), _t('อังคาร'), _t('พุธ'), _t('พฤหัสบดี'), _t('ศุกร์'), _t('เสาร์'), _t('อาทิตย์')];
+  var DAY_SHORT = [_t('จ.'), _t('อ.'), _t('พ.'), _t('พฤ.'), _t('ศ.'), _t('ส.'), _t('อา.')];
 
   function formData(form) {
     var o = {};
@@ -156,7 +157,7 @@
       '<div class="modal' + (opts.wide ? ' modal-wide' : '') + '" role="dialog" aria-modal="true" aria-labelledby="' + id + '-t">' +
         '<div class="modal-head"><div style="min-width:0"><h2 class="modal-title wrap" id="' + id + '-t">' + esc(opts.title) + '</h2>' +
         (opts.subtitle ? '<p class="card-sub">' + opts.subtitle + '</p>' : '') + '</div>' +
-        '<button type="button" class="btn btn-ghost btn-icon" data-close aria-label="ปิดหน้าต่าง">' + icon('close') + '</button></div>' +
+        ('<button type="button" class="btn btn-ghost btn-icon" data-close aria-label="' + _t('ปิดหน้าต่าง') + '">') + icon('close') + '</button></div>' +
         '<div class="modal-body">' + (opts.body || '') + '</div></div>';
     document.body.appendChild(back);
     var shell = document.getElementById('app');
@@ -207,8 +208,8 @@
       var m = modal({
         title: title,
         body: '<p class="muted wrap">' + esc(text) + '</p><div class="form-actions">' +
-          '<button type="button" class="btn" data-close>ยกเลิก</button>' +
-          '<button type="button" class="btn btn-danger" data-ok>' + esc(okLabel || 'ลบ') + '</button></div>',
+          ('<button type="button" class="btn" data-close>' + _t('ยกเลิก') + '</button>') +
+          '<button type="button" class="btn btn-danger" data-ok>' + esc(okLabel || _t('ลบ')) + '</button></div>',
         onClose: function () { if (!done) resolve(false); }
       });
       m.el.querySelector('[data-ok]').addEventListener('click', function () { done = true; m.close(); resolve(true); });
@@ -236,10 +237,10 @@
   /* ---------------- ปุ่ม "ดูการคำนวณ" ---------------- */
   var openCalc = {};
   function calcButton(id) {
-    return '<button type="button" class="btn btn-ghost btn-sm" data-calc="' + id + '" aria-expanded="' + (openCalc[id] ? 'true' : 'false') + '" aria-controls="calc-' + id + '">' + icon('calc') + 'ดูการคำนวณ</button>';
+    return '<button type="button" class="btn btn-ghost btn-sm" data-calc="' + id + '" aria-expanded="' + (openCalc[id] ? 'true' : 'false') + '" aria-controls="calc-' + id + '">' + icon('calc') + (_t('ดูการคำนวณ') + '</button>');
   }
   function calcPanel(id, html) {
-    return '<div class="calc-panel" id="calc-' + id + '" role="region" aria-label="การคำนวณ"' + (openCalc[id] ? '' : ' hidden') + '>' + html + '</div>';
+    return '<div class="calc-panel" id="calc-' + id + ('" role="region" aria-label="' + _t('การคำนวณ') + '"') + (openCalc[id] ? '' : ' hidden') + '>' + html + '</div>';
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-calc]');
@@ -304,7 +305,7 @@
     },
     saveSettings: function (s) { Store.set('settings', s); },
     subject: function (id) { return data.list('subjects').filter(function (s) { return s.id === id; })[0] || null; },
-    subjectName: function (id) { var s = data.subject(id); return s ? s.name : 'ไม่ระบุวิชา'; },
+    subjectName: function (id) { var s = data.subject(id); return s ? s.name : _t('ไม่ระบุวิชา'); },
     /** การสอบที่ยังไม่ถึงของวิชา (ใกล้ที่สุด) เทียบกับเวลา ref */
     nextExamFor: function (subjectId, ref) {
       var t = ref ? new Date(ref).getTime() : Date.now();
@@ -318,7 +319,7 @@
     },
     subjectOptions: function (selected, allowNone) {
       var subs = data.list('subjects');
-      var html = allowNone ? '<option value="">— ไม่ระบุวิชา —</option>' : '';
+      var html = allowNone ? ('<option value="">— ' + _t('ไม่ระบุวิชา —') + '</option>') : '';
       subs.forEach(function (s) { html += '<option value="' + esc(s.id) + '"' + (s.id === selected ? ' selected' : '') + '>' + esc(s.name) + '</option>'; });
       return html;
     }
@@ -390,25 +391,25 @@
       var h = (item.history || []).concat([Object.assign({ at: nowIso, rating: rating, Sbefore: before, S: S }, extra || {})]);
       return Object.assign({}, item, { S: S, lastReview: nowIso, history: h.slice(-30) });
     },
-    ratingLabel: function (r) { return { good: 'จำได้ดี', hard: 'จำได้ยาก', forget: 'ลืม' }[r] || r; }
+    ratingLabel: function (r) { return { good: _t('จำได้ดี'), hard: _t('จำได้ยาก'), forget: _t('ลืม') }[r] || r; }
   };
 
   /* =========================================================
      โครงหน้าแอป
      ========================================================= */
   var NAV = [
-    { route: 'dashboard', label: 'แดชบอร์ด', icon: 'dashboard', mobile: true },
-    { route: 'tasks', label: 'งาน & โฟกัส', short: 'งาน', icon: 'tasks', mobile: true },
-    { route: 'plan', label: 'แผนการเรียน', short: 'แผน', icon: 'plan', mobile: true },
-    { route: 'calendar', label: 'ปฏิทิน', icon: 'calendar', mobile: true },
-    { route: 'stats', label: 'สถิติ', icon: 'stats' },
-    { route: 'flashcards', label: 'หัวข้อ & Flashcard', short: 'Flashcard', icon: 'cards' },
-    { route: 'files', label: 'ไฟล์เนื้อหา', short: 'ไฟล์', icon: 'files' },
+    { route: 'dashboard', label: _t('แดชบอร์ด'), icon: 'dashboard', mobile: true },
+    { route: 'tasks', label: _t('งาน & โฟกัส'), short: _t('งาน'), icon: 'tasks', mobile: true },
+    { route: 'plan', label: _t('แผนการเรียน'), short: _t('แผน'), icon: 'plan', mobile: true },
+    { route: 'calendar', label: _t('ปฏิทิน'), icon: 'calendar', mobile: true },
+    { route: 'stats', label: _t('สถิติ'), icon: 'stats' },
+    { route: 'flashcards', label: _t('หัวข้อ & Flashcard'), short: 'Flashcard', icon: 'cards' },
+    { route: 'files', label: _t('ไฟล์เนื้อหา'), short: _t('ไฟล์'), icon: 'files' },
     { route: 'streak', label: 'Streak', icon: 'flame', mobile: true, streak: true }
   ];
-  var DEMO_TEXT = 'โหมดสาธิต — ข้อมูลเก็บในเบราว์เซอร์นี้เท่านั้น';
-  var CLOUD_TEXT = 'บัญชีออนไลน์ — ข้อมูลซิงก์กับคลาวด์ เข้าจากเครื่องไหนก็ได้';
-  var LOCAL_TEXT = 'บัญชีในเครื่อง — ข้อมูลเก็บในเบราว์เซอร์นี้เท่านั้น';
+  var DEMO_TEXT = _t('โหมดสาธิต — ข้อมูลเก็บในเบราว์เซอร์นี้เท่านั้น');
+  var CLOUD_TEXT = _t('บัญชีออนไลน์ — ข้อมูลซิงก์กับคลาวด์ เข้าจากเครื่องไหนก็ได้');
+  var LOCAL_TEXT = _t('บัญชีในเครื่อง — ข้อมูลเก็บในเบราว์เซอร์นี้เท่านั้น');
   /** ป้ายด้านบน: บัญชีตัวอย่าง / บัญชีในเครื่อง / บัญชีออนไลน์ */
   function badgeText() {
     var u = SSP.auth.current || {};
@@ -421,11 +422,11 @@
     var user = SSP.auth.current;
     var root = document.getElementById('root');
     root.innerHTML =
-      '<a class="skip-link" href="#outlet" data-skip>ข้ามไปยังเนื้อหาหลัก</a>' +
+      ('<a class="skip-link" href="#outlet" data-skip>' + _t('ข้ามไปยังเนื้อหาหลัก') + '</a>') +
       '<div class="app-shell" id="app">' +
-        '<aside class="sidebar" aria-label="เมนูหลัก">' +
+        ('<aside class="sidebar" aria-label="' + _t('เมนูหลัก') + '">') +
           '<div class="brand"><span class="brand-mark">' + icon('logo') + '</span><span class="truncate">Smart Study Planner</span></div>' +
-          '<nav aria-label="เมนูหลัก"><ul class="nav-list">' + NAV.map(function (n) {
+          ('<nav aria-label="' + _t('เมนูหลัก') + '"><ul class="nav-list">') + NAV.map(function (n) {
             return '<li><a class="nav-link" href="#/' + n.route + '" data-route="' + n.route + '">' + navIcon(n) + '<span class="truncate">' + n.label + '</span>' + (n.streak ? streakCount() : '') + '</a></li>';
           }).join('') + '</ul></nav>' +
           '<div class="sidebar-foot">' +
@@ -440,11 +441,11 @@
             '<button type="button" class="account-avatar-btn" data-account aria-haspopup="menu" aria-expanded="false" aria-controls="account-menu" aria-label="' + esc(SSP.t('เมนูบัญชี') + ': ' + user.name) + '"><span class="avatar" aria-hidden="true">' + initials(user.name) + '</span></button></div>' +
           '<div id="outlet" class="page" tabindex="-1"></div>' +
         '</main>' +
-        '<nav class="bottom-nav" aria-label="เมนูหลัก (มือถือ)"><ul>' +
+        ('<nav class="bottom-nav" aria-label="' + _t('เมนูหลัก (มือถือ)') + '"><ul>') +
           NAV.filter(function (n) { return n.mobile; }).map(function (n) {
             return '<li><a href="#/' + n.route + '" data-route="' + n.route + '">' + navIcon(n) + '<span>' + (n.short || n.label) + '</span>' + (n.streak ? streakCount() : '') + '</a></li>';
           }).join('') +
-          '<li><button type="button" data-more aria-haspopup="dialog">' + icon('more') + '<span>เพิ่มเติม</span></button></li>' +
+          '<li><button type="button" data-more aria-haspopup="dialog">' + icon('more') + ('<span>' + _t('เพิ่มเติม') + '</span></button></li>') +
         '</ul></nav>' +
       '</div>';
 
@@ -456,10 +457,10 @@
     });
     root.querySelector('[data-more]').addEventListener('click', function () {
       var m = modal({
-        title: 'เมนูเพิ่มเติม',
+        title: _t('เมนูเพิ่มเติม'),
         body: '<ul class="list">' + NAV.filter(function (n) { return !n.mobile; }).map(function (n) {
           return '<li><a class="nav-link" href="#/' + n.route + '" data-close>' + icon(n.icon) + '<span>' + n.label + '</span></a></li>';
-        }).join('') + '<li><button type="button" class="nav-link btn-block" data-logout2 style="border:0;background:none">' + icon('logout') + '<span>ออกจากระบบ</span></button></li></ul>'
+        }).join('') + '<li><button type="button" class="nav-link btn-block" data-logout2 style="border:0;background:none">' + icon('logout') + ('<span>' + _t('ออกจากระบบ') + '</span></button></li></ul>')
       });
       m.el.querySelector('[data-logout2]').addEventListener('click', function () { m.close(); logout(); });
     });
@@ -508,21 +509,21 @@
       var user = SSP.auth.current, lang = SSP.i18n.lang(), T = SSP.t;
       var html =
         '<p class="menu-header truncate" role="presentation">' + esc(user.email) + '</p>' +
-        '<button type="button" class="menu-item" role="menuitem" data-mi="settings">' + icon('settings') + '<span class="menu-label">' + T('ตั้งค่า') + '</span><kbd aria-hidden="true">Ctrl+,</kbd></button>' +
+        '<button type="button" class="menu-item" role="menuitem" data-mi="settings">' + icon('settings') + '<span class="menu-label">' + T(_t('ตั้งค่า')) + '</span><kbd aria-hidden="true">Ctrl+,</kbd></button>' +
         '<div class="menu-sub-wrap">' +
-          '<button type="button" class="menu-item" role="menuitem" data-mi="lang" aria-haspopup="menu" aria-expanded="false" aria-controls="lang-menu">' + icon('globe') + '<span class="menu-label">' + T('ภาษา') + '</span>' + icon('chevronR') + '</button>' +
-          '<div class="menu menu-sub" id="lang-menu" role="menu" aria-label="' + T('ภาษา') + '" hidden>' +
-            '<button type="button" class="menu-item" role="menuitemradio" data-lang="th" aria-checked="' + (lang === 'th') + '"><span class="menu-label">ไทย</span>' + icon('check').replace('<svg', '<svg class="menu-check"') + '</button>' +
+          '<button type="button" class="menu-item" role="menuitem" data-mi="lang" aria-haspopup="menu" aria-expanded="false" aria-controls="lang-menu">' + icon('globe') + '<span class="menu-label">' + T(_t('ภาษา')) + '</span>' + icon('chevronR') + '</button>' +
+          '<div class="menu menu-sub" id="lang-menu" role="menu" aria-label="' + T(_t('ภาษา')) + '" hidden>' +
+            '<button type="button" class="menu-item" role="menuitemradio" data-lang="th" aria-checked="' + (lang === 'th') + ('"><span class="menu-label">' + _t('ไทย') + '</span>') + icon('check').replace('<svg', '<svg class="menu-check"') + '</button>' +
             '<button type="button" class="menu-item" role="menuitemradio" data-lang="en" aria-checked="' + (lang === 'en') + '"><span class="menu-label">English</span>' + icon('check').replace('<svg', '<svg class="menu-check"') + '</button>' +
           '</div></div>' +
-        '<button type="button" class="menu-item" role="menuitem" data-mi="feedback">' + icon('message') + '<span class="menu-label">' + T('ส่งความคิดเห็น') + '</span></button>' +
+        '<button type="button" class="menu-item" role="menuitem" data-mi="feedback">' + icon('message') + '<span class="menu-label">' + T(_t('ส่งความคิดเห็น')) + '</span></button>' +
         '<div class="menu-sep" role="separator"></div>' +
-        '<button type="button" class="menu-item" role="menuitem" data-mi="logout">' + icon('logout') + '<span class="menu-label">' + T('ออกจากระบบ') + '</span></button>';
+        '<button type="button" class="menu-item" role="menuitem" data-mi="logout">' + icon('logout') + '<span class="menu-label">' + T(_t('ออกจากระบบ')) + '</span></button>';
       el = document.createElement('div');
       el.className = 'menu' + (isSheet() ? ' is-sheet' : '');
       el.id = 'account-menu';
       el.setAttribute('role', 'menu');
-      el.setAttribute('aria-label', T('เมนูบัญชี'));
+      el.setAttribute('aria-label', T(_t('เมนูบัญชี')));
       el.innerHTML = html;
       back = document.createElement('div');
       back.className = 'menu-backdrop';
@@ -608,25 +609,25 @@
   function openFeedback() {
     var T = SSP.t;
     var m = modal({
-      title: T('ส่งความคิดเห็น'),
+      title: T(_t('ส่งความคิดเห็น')),
       body: '<form class="stack" novalidate>' +
-        '<div class="field"><label for="fb-text">' + T('ความคิดเห็นหรือปัญหาที่พบ') + '</label>' +
+        '<div class="field"><label for="fb-text">' + T(_t('ความคิดเห็นหรือปัญหาที่พบ')) + '</label>' +
           '<textarea class="textarea" id="fb-text" name="text" rows="5" maxlength="2000" required></textarea></div>' +
-        '<div class="form-actions"><button type="button" class="btn" data-close>' + T('ยกเลิก') + '</button><button type="submit" class="btn btn-primary">' + T('ส่ง') + '</button></div></form>'
+        '<div class="form-actions"><button type="button" class="btn" data-close>' + T(_t('ยกเลิก')) + '</button><button type="submit" class="btn btn-primary">' + T(_t('ส่ง')) + '</button></div></form>'
     });
     var form = m.el.querySelector('form');
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var text = form.elements.text.value.trim();
       var btn = form.querySelector('[type="submit"]');
-      if (!text) { showErrors(form, { text: T('กรุณาพิมพ์ความคิดเห็นก่อนส่ง') }); flashError(btn); return; }
+      if (!text) { showErrors(form, { text: T(_t('กรุณาพิมพ์ความคิดเห็นก่อนส่ง')) }); flashError(btn); return; }
       setLoading(btn, true);
       setTimeout(function () {
         var list = Store.get('feedback', []);
         list.push({ id: Store.uid('fb'), text: text, at: new Date().toISOString(), lang: SSP.i18n.lang(), route: SSP.router.currentName() });
         if (!Store.set('feedback', list)) { setLoading(btn, false); flashError(btn); return; }
         m.close();
-        toast(T('ขอบคุณสำหรับความคิดเห็น'), 'success');
+        toast(T(_t('ขอบคุณสำหรับความคิดเห็น')), 'success');
       }, 300);
     });
   }
@@ -676,32 +677,32 @@
   var loginMode = 'signin';
 
   function renderLogin() {
-    document.title = 'เข้าสู่ระบบ · Smart Study Planner';
+    document.title = _t('เข้าสู่ระบบ · Smart Study Planner');
     var cloud = SSP.auth.cloudAvailable();
     var signup = loginMode === 'signup';
     var root = document.getElementById('root');
     var form;
     if (cloud) {
       form =
-        '<div class="segmented login-tabs" role="group" aria-label="เลือกการทำงาน">' +
-          '<button type="button" data-mode="signin" aria-pressed="' + !signup + '">เข้าสู่ระบบ</button>' +
-          '<button type="button" data-mode="signup" aria-pressed="' + signup + '">สมัครใช้งาน</button></div>' +
+        ('<div class="segmented login-tabs" role="group" aria-label="' + _t('เลือกการทำงาน') + '">') +
+          '<button type="button" data-mode="signin" aria-pressed="' + !signup + ('">' + _t('เข้าสู่ระบบ') + '</button>') +
+          '<button type="button" data-mode="signup" aria-pressed="' + signup + ('">' + _t('สมัครใช้งาน') + '</button></div>') +
         '<form class="stack login-form" novalidate>' +
-          (signup ? '<div class="field"><label for="lg-name">ชื่อ</label><input class="input" id="lg-name" name="name" autocomplete="name" placeholder="เช่น สมหญิง" maxlength="40"></div>' : '') +
-          '<div class="field"><label for="lg-email">อีเมล</label><input class="input" id="lg-email" name="email" type="email" autocomplete="email" placeholder="name@school.ac.th"></div>' +
-          '<div class="field"><label for="lg-pass">รหัสผ่าน</label><div class="input-wrap"><input class="input" id="lg-pass" name="password" type="password" autocomplete="' + (signup ? 'new-password' : 'current-password') + '" placeholder="' + (signup ? 'อย่างน้อย 6 ตัวอักษร' : '') + '">' +
-            '<button type="button" class="btn btn-ghost btn-icon btn-sm input-addon" data-toggle-pass aria-controls="lg-pass" aria-pressed="false" aria-label="แสดงรหัสผ่าน">' + icon('eye') + '</button></div></div>' +
-          '<button type="submit" class="btn btn-primary btn-block">' + (signup ? 'สร้างบัญชี' : 'เข้าสู่ระบบ') + '</button>' +
-          (signup ? '<p class="field-hint">รหัสผ่านถูกเก็บโดย Firebase Authentication แอปนี้ไม่ได้เก็บรหัสผ่านเอง</p>'
-                  : '<button type="button" class="btn btn-ghost btn-sm" data-reset style="align-self:center">ลืมรหัสผ่าน?</button>') +
+          (signup ? ('<div class="field"><label for="lg-name">' + _t('ชื่อ') + '</label><input class="input" id="lg-name" name="name" autocomplete="name" placeholder="' + _t('เช่น สมหญิง') + '" maxlength="40"></div>') : '') +
+          ('<div class="field"><label for="lg-email">' + _t('อีเมล') + '</label><input class="input" id="lg-email" name="email" type="email" autocomplete="email" placeholder="name@school.ac.th"></div>') +
+          ('<div class="field"><label for="lg-pass">' + _t('รหัสผ่าน') + '</label><div class="input-wrap"><input class="input" id="lg-pass" name="password" type="password" autocomplete="') + (signup ? 'new-password' : 'current-password') + '" placeholder="' + (signup ? _t('อย่างน้อย 6 ตัวอักษร') : '') + '">' +
+            ('<button type="button" class="btn btn-ghost btn-icon btn-sm input-addon" data-toggle-pass aria-controls="lg-pass" aria-pressed="false" aria-label="' + _t('แสดงรหัสผ่าน') + '">') + icon('eye') + '</button></div></div>' +
+          '<button type="submit" class="btn btn-primary btn-block">' + (signup ? _t('สร้างบัญชี') : _t('เข้าสู่ระบบ')) + '</button>' +
+          (signup ? ('<p class="field-hint">' + _t('รหัสผ่านถูกเก็บโดย Firebase Authentication แอปนี้ไม่ได้เก็บรหัสผ่านเอง') + '</p>')
+                  : ('<button type="button" class="btn btn-ghost btn-sm" data-reset style="align-self:center">' + _t('ลืมรหัสผ่าน?') + '</button>')) +
         '</form>';
     } else {
       form =
         '<form class="stack login-form" novalidate>' +
-          '<div class="field"><label for="lg-name">ชื่อ</label><input class="input" id="lg-name" name="name" autocomplete="name" placeholder="เช่น สมหญิง" maxlength="40"></div>' +
-          '<div class="field"><label for="lg-email">อีเมล</label><input class="input" id="lg-email" name="email" type="email" autocomplete="email" placeholder="name@school.ac.th"></div>' +
-          '<button type="submit" class="btn btn-primary btn-block">เข้าสู่ระบบ / สมัครใช้งาน</button>' +
-          '<p class="field-hint">เปิดจากไฟล์ในเครื่อง: ไม่ต้องใช้รหัสผ่าน ข้อมูลเก็บในเบราว์เซอร์นี้ ถ้าอีเมลนี้เคยใช้แล้วจะเข้าบัญชีเดิม</p>' +
+          ('<div class="field"><label for="lg-name">' + _t('ชื่อ') + '</label><input class="input" id="lg-name" name="name" autocomplete="name" placeholder="' + _t('เช่น สมหญิง') + '" maxlength="40"></div>') +
+          ('<div class="field"><label for="lg-email">' + _t('อีเมล') + '</label><input class="input" id="lg-email" name="email" type="email" autocomplete="email" placeholder="name@school.ac.th"></div>') +
+          ('<button type="submit" class="btn btn-primary btn-block">' + _t('เข้าสู่ระบบ / สมัครใช้งาน') + '</button>') +
+          ('<p class="field-hint">' + _t('เปิดจากไฟล์ในเครื่อง: ไม่ต้องใช้รหัสผ่าน ข้อมูลเก็บในเบราว์เซอร์นี้ ถ้าอีเมลนี้เคยใช้แล้วจะเข้าบัญชีเดิม') + '</p>') +
         '</form>';
     }
     root.innerHTML =
@@ -710,13 +711,13 @@
         '<section class="login-card page-enter" aria-labelledby="login-title">' +
           '<span class="brand-mark login-mark">' + icon('logo') + '</span>' +
           '<p class="page-eyebrow">Smart Study Planner</p>' +
-          '<h1 class="login-title" id="login-title">อ่านให้ถูกเวลา<br>จำได้นานกว่าเดิม</h1>' +
-          '<p class="page-desc login-desc">จัดลำดับวิชาด้วยค่าเฉลี่ยถ่วงน้ำหนัก และวางรอบทบทวนตามเส้นโค้งการลืม</p>' +
+          ('<h1 class="login-title" id="login-title">' + _t('อ่านให้ถูกเวลา') + '<br>' + _t('จำได้นานกว่าเดิม') + '</h1>') +
+          ('<p class="page-desc login-desc">' + _t('จัดลำดับวิชาด้วยค่าเฉลี่ยถ่วงน้ำหนัก และวางรอบทบทวนตามเส้นโค้งการลืม') + '</p>') +
           form +
-          '<div class="login-or"><span>หรือ</span></div>' +
-          '<button type="button" class="btn btn-block" data-demo>' + icon('sparkle') + 'เข้าใช้บัญชีตัวอย่าง</button>' +
-          '<p class="field-hint" style="text-align:center">บัญชีตัวอย่างเก็บข้อมูลในเครื่องนี้ และโหลดข้อมูลชุดใหม่ทุกครั้งที่กด</p>' +
-          '<p class="demo-badge login-badge" role="note"><span class="dot" aria-hidden="true"></span>' + (cloud ? 'บัญชีออนไลน์ซิงก์ข้อมูลผ่าน Firebase' : LOCAL_TEXT) + '</p>' +
+          ('<div class="login-or"><span>' + _t('หรือ') + '</span></div>') +
+          '<button type="button" class="btn btn-block" data-demo>' + icon('sparkle') + (_t('เข้าใช้บัญชีตัวอย่าง') + '</button>') +
+          ('<p class="field-hint" style="text-align:center">' + _t('บัญชีตัวอย่างเก็บข้อมูลในเครื่องนี้ และโหลดข้อมูลชุดใหม่ทุกครั้งที่กด') + '</p>') +
+          '<p class="demo-badge login-badge" role="note"><span class="dot" aria-hidden="true"></span>' + (cloud ? _t('บัญชีออนไลน์ซิงก์ข้อมูลผ่าน Firebase') : LOCAL_TEXT) + '</p>' +
         '</section>' +
       '</main>';
 
@@ -735,7 +736,7 @@
       if (!cloud) {
         var res = SSP.auth.signIn(v.name, v.email);
         if (!res.ok) { showErrors(formEl, res.errors); return; }
-        startApp(res.isNew ? 'ยินดีต้อนรับ ' + res.user.name + ' — เริ่มจากเพิ่มวิชาในหน้าแผนการเรียน' : 'ยินดีต้อนรับกลับ ' + res.user.name);
+        startApp(res.isNew ? _t('ยินดีต้อนรับ ') + res.user.name + (' — ' + _t('เริ่มจากเพิ่มวิชาในหน้าแผนการเรียน')) : _t('ยินดีต้อนรับกลับ ') + res.user.name);
         return;
       }
       var mode = signup ? 'signup' : 'signin';
@@ -747,7 +748,7 @@
       p.then(function (r) {
         setLoading(btn, false);
         if (!r.ok) { flashError(btn); showErrors(formEl, r.errors); return; }
-        startApp(r.isNew ? 'สร้างบัญชีแล้ว ยินดีต้อนรับ ' + r.user.name + ' — เริ่มจากเพิ่มวิชาในหน้าแผนการเรียน' : 'ยินดีต้อนรับกลับ ' + r.user.name);
+        startApp(r.isNew ? _t('สร้างบัญชีแล้ว ยินดีต้อนรับ ') + r.user.name + (' — ' + _t('เริ่มจากเพิ่มวิชาในหน้าแผนการเรียน')) : _t('ยินดีต้อนรับกลับ ') + r.user.name);
         if (r.syncError) toast(r.syncError, 'error');
       });
     });
@@ -756,26 +757,26 @@
       var inp = root.querySelector('#lg-pass'), show = inp.type === 'password';
       inp.type = show ? 'text' : 'password';
       tp.setAttribute('aria-pressed', String(show));
-      tp.setAttribute('aria-label', show ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน');
+      tp.setAttribute('aria-label', show ? _t('ซ่อนรหัสผ่าน') : _t('แสดงรหัสผ่าน'));
       tp.innerHTML = icon(show ? 'eyeOff' : 'eye');
     });
     var reset = root.querySelector('[data-reset]');
     if (reset) reset.addEventListener('click', function () {
       var email = formEl.elements.email.value;
       var errs = SSP.auth.validate({ name: 'x', email: email }, 'local');
-      if (errs.email) { showErrors(formEl, { email: 'กรอกอีเมลก่อน แล้วกด "ลืมรหัสผ่าน?" อีกครั้ง' }); return; }
+      if (errs.email) { showErrors(formEl, { email: (_t('กรอกอีเมลก่อน แล้วกด ') + '"' + _t('ลืมรหัสผ่าน?') + '" ' + _t('อีกครั้ง')) }); return; }
       setLoading(reset, true);
       SSP.auth.resetPassword(email).then(function (r) {
         setLoading(reset, false);
         if (!r.ok) { showErrors(formEl, r.errors); return; }
-        toast('ส่งลิงก์ตั้งรหัสผ่านใหม่ไปที่ ' + email + ' แล้ว (ดูในกล่องจดหมายขยะด้วย)', 'success');
+        toast(_t('ส่งลิงก์ตั้งรหัสผ่านใหม่ไปที่ ') + email + (' ' + _t('แล้ว (ดูในกล่องจดหมายขยะด้วย)')), 'success');
       });
     });
     root.querySelector('[data-demo]').addEventListener('click', function (e) {
       var b = e.currentTarget;
       setLoading(b, true);
       setTimeout(function () {
-        try { SSP.auth.signInDemo(); startApp('โหลดบัญชีตัวอย่างแล้ว'); }
+        try { SSP.auth.signInDemo(); startApp(_t('โหลดบัญชีตัวอย่างแล้ว')); }
         catch (err) { console.error(err); setLoading(b, false); flashError(b); }
       }, 350);
     });
@@ -785,7 +786,7 @@
 
   function renderLoading() {
     document.getElementById('root').innerHTML = '<main class="login" id="main" aria-busy="true"><div class="login-glow" aria-hidden="true"></div>' +
-      '<section class="login-card" style="align-items:center"><span class="brand-mark login-mark">' + icon('logo') + '</span><p class="muted" role="status">กำลังโหลดบัญชี…</p></section></main>';
+      '<section class="login-card" style="align-items:center"><span class="brand-mark login-mark">' + icon('logo') + ('</span><p class="muted" role="status">' + _t('กำลังโหลดบัญชี…') + '</p></section></main>');
   }
 
   function startApp(welcome) {

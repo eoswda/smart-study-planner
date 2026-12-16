@@ -14,6 +14,7 @@
 (function () {
   'use strict';
   var SSP = (window.SSP = window.SSP || {});
+  var _t = function (k, v) { return SSP.t(k, v); };   // ข้อความหน้าจอผ่าน i18n
   var PREFIX = 'ssp';
   var GLOBAL = '_global';
   var memoryFallback = {}; // ใช้เมื่อเบราว์เซอร์ปิด localStorage (เช่นโหมดส่วนตัวบางตัว)
@@ -63,7 +64,7 @@
         this.auth.languageCode = 'th';   // อีเมลจาก Firebase (เช่น ลืมรหัสผ่าน) เป็นภาษาไทย
         this.db = window.firebase.firestore();
         this.available = true;
-      } catch (e) { console.warn('Firebase ใช้งานไม่ได้ ใช้โหมดเก็บในเครื่องแทน', e); }
+      } catch (e) { console.warn(('Firebase ' + _t('ใช้งานไม่ได้ ใช้โหมดเก็บในเครื่องแทน')), e); }
       return this.available;
     },
 
@@ -93,7 +94,7 @@
       var p = raw === null ? ref.delete() : ref.set({ json: raw, updatedAt: window.firebase.firestore.FieldValue.serverTimestamp() });
       return p.catch(function (err) {
         console.error(err);
-        if (SSP.ui && SSP.ui.toast) SSP.ui.toast('ซิงก์ข้อมูลขึ้นคลาวด์ไม่สำเร็จ: ' + (err.code === 'permission-denied' ? 'ยังไม่ได้ตั้ง Firestore Rules' : 'ตรวจสอบอินเทอร์เน็ต'), 'error');
+        if (SSP.ui && SSP.ui.toast) SSP.ui.toast(_t('ซิงก์ข้อมูลขึ้นคลาวด์ไม่สำเร็จ: ') + (err.code === 'permission-denied' ? _t('ยังไม่ได้ตั้ง Firestore Rules') : _t('ตรวจสอบอินเทอร์เน็ต')), 'error');
       });
     },
     /** ส่งทุกค่าที่ค้างอยู่ทันที (ใช้ก่อนออกจากระบบ) */
@@ -115,7 +116,7 @@
     /** สร้าง key เต็ม  opts.global = true สำหรับข้อมูลที่ไม่ผูกกับผู้ใช้ */
     key: function (name, opts) {
       var scope = opts && opts.global ? GLOBAL : this.userId;
-      if (!scope) throw new Error('Store: ยังไม่ได้เลือกผู้ใช้');
+      if (!scope) throw new Error(('Store: ' + _t('ยังไม่ได้เลือกผู้ใช้')));
       return PREFIX + ':' + scope + ':' + name;
     },
 
@@ -133,7 +134,7 @@
         if (this.cloud && !(opts && opts.global)) Cloud.push(this.userId, name);
         return true;
       } catch (e) {
-        if (SSP.ui && SSP.ui.toast) SSP.ui.toast('บันทึกไม่สำเร็จ: พื้นที่เก็บข้อมูลในเบราว์เซอร์เต็ม', 'error');
+        if (SSP.ui && SSP.ui.toast) SSP.ui.toast(_t('บันทึกไม่สำเร็จ: พื้นที่เก็บข้อมูลในเบราว์เซอร์เต็ม'), 'error');
         return false;
       }
     },

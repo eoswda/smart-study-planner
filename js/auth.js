@@ -11,6 +11,7 @@
 (function () {
   'use strict';
   var SSP = (window.SSP = window.SSP || {});
+  var _t = function (k, v) { return SSP.t(k, v); };   // ข้อความหน้าจอผ่าน i18n
   var Store = SSP.Store;
   var DEMO_ID = 'demo';
   var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -22,19 +23,19 @@
   function firebaseError(err) {
     var code = (err && err.code) || '';
     var map = {
-      'auth/invalid-email': ['email', 'รูปแบบอีเมลไม่ถูกต้อง'],
-      'auth/user-not-found': ['email', 'ไม่พบบัญชีนี้ — กด "สมัครใช้งาน" เพื่อสร้างบัญชีใหม่'],
-      'auth/wrong-password': ['password', 'รหัสผ่านไม่ถูกต้อง'],
-      'auth/invalid-credential': ['password', 'อีเมลหรือรหัสผ่านไม่ถูกต้อง'],
-      'auth/invalid-login-credentials': ['password', 'อีเมลหรือรหัสผ่านไม่ถูกต้อง'],
-      'auth/email-already-in-use': ['email', 'อีเมลนี้มีบัญชีแล้ว — กด "เข้าสู่ระบบ" แทน'],
-      'auth/weak-password': ['password', 'รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร'],
-      'auth/too-many-requests': ['password', 'ลองผิดหลายครั้งเกินไป รอสักครู่แล้วลองใหม่'],
-      'auth/network-request-failed': ['email', 'เชื่อมต่ออินเทอร์เน็ตไม่ได้'],
-      'auth/operation-not-allowed': ['email', 'ยังไม่ได้เปิด Email/Password ใน Firebase Authentication'],
-      'auth/unauthorized-domain': ['email', 'โดเมนนี้ยังไม่ได้รับอนุญาตใน Firebase (Authorized domains)']
+      'auth/invalid-email': ['email', _t('รูปแบบอีเมลไม่ถูกต้อง')],
+      'auth/user-not-found': ['email', (_t('ไม่พบบัญชีนี้ — กด ') + '"' + _t('สมัครใช้งาน') + '" ' + _t('เพื่อสร้างบัญชีใหม่'))],
+      'auth/wrong-password': ['password', _t('รหัสผ่านไม่ถูกต้อง')],
+      'auth/invalid-credential': ['password', _t('อีเมลหรือรหัสผ่านไม่ถูกต้อง')],
+      'auth/invalid-login-credentials': ['password', _t('อีเมลหรือรหัสผ่านไม่ถูกต้อง')],
+      'auth/email-already-in-use': ['email', (_t('อีเมลนี้มีบัญชีแล้ว — กด ') + '"' + _t('เข้าสู่ระบบ') + '" ' + _t('แทน'))],
+      'auth/weak-password': ['password', _t('รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร')],
+      'auth/too-many-requests': ['password', _t('ลองผิดหลายครั้งเกินไป รอสักครู่แล้วลองใหม่')],
+      'auth/network-request-failed': ['email', _t('เชื่อมต่ออินเทอร์เน็ตไม่ได้')],
+      'auth/operation-not-allowed': ['email', _t('ยังไม่ได้เปิด Email/Password ใน Firebase Authentication')],
+      'auth/unauthorized-domain': ['email', _t('โดเมนนี้ยังไม่ได้รับอนุญาตใน Firebase (Authorized domains)')]
     };
-    var m = map[code] || ['email', 'เข้าสู่ระบบไม่สำเร็จ (' + (code || 'ไม่ทราบสาเหตุ') + ')'];
+    var m = map[code] || ['email', _t('เข้าสู่ระบบไม่สำเร็จ (') + (code || _t('ไม่ทราบสาเหตุ')) + ')'];
     return { field: m[0], message: m[1] };
   }
   function fail(err) { var e = firebaseError(err); var o = {}; o[e.field] = e.message; return { ok: false, errors: o }; }
@@ -51,14 +52,14 @@
       var errors = {};
       var name = String(v.name || '').trim(), email = String(v.email || '').trim();
       if (mode !== 'signin') {
-        if (!name) errors.name = 'กรุณากรอกชื่อ';
-        else if (name.length > 40) errors.name = 'ชื่อยาวได้ไม่เกิน 40 ตัวอักษร';
+        if (!name) errors.name = _t('กรุณากรอกชื่อ');
+        else if (name.length > 40) errors.name = _t('ชื่อยาวได้ไม่เกิน 40 ตัวอักษร');
       }
-      if (!email) errors.email = 'กรุณากรอกอีเมล';
-      else if (!EMAIL_RE.test(email)) errors.email = 'รูปแบบอีเมลไม่ถูกต้อง เช่น name@school.ac.th';
+      if (!email) errors.email = _t('กรุณากรอกอีเมล');
+      else if (!EMAIL_RE.test(email)) errors.email = _t('รูปแบบอีเมลไม่ถูกต้อง เช่น name@school.ac.th');
       if (mode === 'signin' || mode === 'signup') {
-        if (!v.password) errors.password = 'กรุณากรอกรหัสผ่าน';
-        else if (mode === 'signup' && String(v.password).length < 6) errors.password = 'รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร';
+        if (!v.password) errors.password = _t('กรุณากรอกรหัสผ่าน');
+        else if (mode === 'signup' && String(v.password).length < 6) errors.password = _t('รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร');
       }
       return errors;
     },
@@ -86,7 +87,7 @@
 
     /** เข้าใช้บัญชีตัวอย่าง — โหลดข้อมูล seed ใหม่ทุกครั้งเพื่อให้วันที่สัมพันธ์กับวันนี้ */
     signInDemo: function () {
-      var user = { id: DEMO_ID, name: 'นักเรียนตัวอย่าง', email: 'demo@example.com', demo: true };
+      var user = { id: DEMO_ID, name: _t('นักเรียนตัวอย่าง'), email: 'demo@example.com', demo: true };
       if (this.cloudAvailable() && SSP.Cloud.auth.currentUser) SSP.Cloud.auth.signOut();
       Store.clearUser(DEMO_ID);
       this._start(user);
@@ -131,7 +132,7 @@
         .then(function () { return { ok: true, user: user, isNew: !!isNew }; })
         .catch(function (err) {
           console.error(err);
-          return { ok: true, user: user, isNew: !!isNew, syncError: err.code === 'permission-denied' ? 'ยังไม่ได้ตั้ง Firestore Rules — ข้อมูลจะยังไม่ซิงก์' : 'ดึงข้อมูลจากคลาวด์ไม่สำเร็จ ใช้ข้อมูลในเครื่องไปก่อน' };
+          return { ok: true, user: user, isNew: !!isNew, syncError: err.code === 'permission-denied' ? _t('ยังไม่ได้ตั้ง Firestore Rules — ข้อมูลจะยังไม่ซิงก์') : _t('ดึงข้อมูลจากคลาวด์ไม่สำเร็จ ใช้ข้อมูลในเครื่องไปก่อน') };
         });
     },
 

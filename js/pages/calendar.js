@@ -4,11 +4,12 @@
 (function () {
   'use strict';
   var SSP = (window.SSP = window.SSP || {});
+  var _t = function (k, v) { return SSP.t(k, v); };   // ข้อความหน้าจอผ่าน i18n
   var TYPES = {
-    exam: { label: 'วันสอบ', short: 'สอบ' },
-    task: { label: 'กำหนดส่งงาน', short: 'งาน' },
-    class: { label: 'คาบเรียน', short: 'เรียน' },
-    review: { label: 'วันทบทวน', short: 'ทบทวน' }
+    exam: { label: _t('วันสอบ'), short: _t('สอบ') },
+    task: { label: _t('กำหนดส่งงาน'), short: _t('งาน') },
+    class: { label: _t('คาบเรียน'), short: _t('เรียน') },
+    review: { label: _t('วันทบทวน'), short: _t('ทบทวน') }
   };
   var view = 'month';
   var cursor = null;    // วันที่อ้างอิงของมุมมอง
@@ -26,21 +27,21 @@
     });
     data.list('tasks').forEach(function (t) {
       var d = new Date(t.due + 'T00:00:00').getTime();
-      if (d >= a && d < b) push(t.due, { type: 'task', title: t.title + (t.done ? ' (เสร็จแล้ว)' : ''), done: t.done, sort: '99' });
+      if (d >= a && d < b) push(t.due, { type: 'task', title: t.title + (t.done ? (' (' + _t('เสร็จแล้ว)')) : ''), done: t.done, sort: '99' });
     });
     var slots = SSP.Store.get('plan', { slots: [] }).slots;
     for (var d = new Date(from); d < to; d = ui.addDays(d, 1)) {
       var wd = (d.getDay() + 6) % 7;
       var key = M.dayKey(d);
       slots.filter(function (s) { return s.day === wd; }).forEach(function (s) {
-        push(key, { type: 'class', title: data.subjectName(s.subjectId) + ' ' + s.minutes + ' นาที', time: s.start, sort: s.start });
+        push(key, { type: 'class', title: data.subjectName(s.subjectId) + ' ' + s.minutes + (' ' + _t('นาที')), time: s.start, sort: s.start });
       });
     }
     data.list('topics').forEach(function (tp) {
       var st = SSP.memory.state(tp);
       if (!st.learned) return;
       var t = st.due.getTime();
-      if (t >= a && t < b) push(M.dayKey(st.due), { type: 'review', title: 'ทบทวน: ' + tp.name, time: ui.fmtTime(st.due), sort: ui.toTimeInput(st.due) });
+      if (t >= a && t < b) push(M.dayKey(st.due), { type: 'review', title: _t('ทบทวน: ') + tp.name, time: ui.fmtTime(st.due), sort: ui.toTimeInput(st.due) });
     });
     var rank = { exam: 0, review: 1, task: 2, class: 3 };
     Object.keys(out).forEach(function (k) {
@@ -53,7 +54,7 @@
   function compactForMonth(evs) {
     var classes = evs.filter(function (e) { return e.type === 'class'; });
     var others = evs.filter(function (e) { return e.type !== 'class'; });
-    if (classes.length) others.push({ type: 'class', title: classes.length + ' คาบเรียน' });
+    if (classes.length) others.push({ type: 'class', title: classes.length + (' ' + _t('คาบเรียน')) });
     return others;
   }
 
@@ -73,7 +74,7 @@
       var first = new Date(cursor.getFullYear(), cursor.getMonth(), 1);
       from = ui.startOfWeek(first);
       to = ui.addDays(from, 42);
-      title = first.toLocaleDateString('th-TH', { month: 'long', year: 'numeric' });
+      title = first.toLocaleDateString(SSP.i18n.locale(), { month: 'long', year: 'numeric' });
     } else {
       from = ui.startOfWeek(cursor);
       to = ui.addDays(from, 7);
@@ -83,7 +84,7 @@
     var body;
 
     if (view === 'month') {
-      body = '<div class="cal-month" role="grid" aria-label="ปฏิทิน ' + esc(title) + '">' +
+      body = ('<div class="cal-month" role="grid" aria-label="' + _t('ปฏิทิน ')) + esc(title) + '">' +
         '<div class="cal-row cal-weekdays" role="row">' + ui.DAY_SHORT.map(function (d, i) { return '<div role="columnheader" aria-label="' + ui.DAY_NAMES[i] + '">' + d + '</div>'; }).join('') + '</div>';
       for (var w = 0; w < 6; w++) {
         body += '<div class="cal-row" role="row">';
@@ -94,7 +95,7 @@
           var other = d.getMonth() !== cursor.getMonth();
           var types = {};
           evs.forEach(function (e) { types[e.type] = true; });
-          body += '<div role="gridcell"><button type="button" class="cal-cell' + (other ? ' is-other' : '') + (key === M.dayKey(today) ? ' is-today' : '') + (key === selected ? ' is-selected' : '') + '" data-action="select" data-id="' + key + '" aria-pressed="' + (key === selected) + '" aria-label="' + ui.fmtDateLong(d) + (evs.length ? ' มี ' + evs.length + ' รายการ' : ' ไม่มีรายการ') + '">' +
+          body += '<div role="gridcell"><button type="button" class="cal-cell' + (other ? ' is-other' : '') + (key === M.dayKey(today) ? ' is-today' : '') + (key === selected ? ' is-selected' : '') + '" data-action="select" data-id="' + key + '" aria-pressed="' + (key === selected) + '" aria-label="' + ui.fmtDateLong(d) + (evs.length ? (' ' + _t('มี ')) + evs.length + (' ' + _t('รายการ')) : (' ' + _t('ไม่มีรายการ'))) + '">' +
             '<span class="cal-num tabular">' + d.getDate() + '</span>' +
             '<ul class="cal-chips" aria-hidden="true">' + compact.slice(0, 3).map(chip).join('') + (compact.length > 3 ? '<li class="cal-more">+' + (compact.length - 3) + '</li>' : '') + '</ul>' +
             '<span class="cal-dots" aria-hidden="true">' + Object.keys(types).map(function (t) { return '<i class="dot-' + t + '"></i>'; }).join('') + '</span>' +
@@ -105,36 +106,36 @@
       body += '</div>';
       var selEvents = events[selected] || [];
       body += '<section class="card cal-detail" aria-live="polite" aria-labelledby="cal-sel-h"><h2 class="card-title" id="cal-sel-h">' + ui.fmtDateLong(new Date(selected + 'T00:00:00')) + '</h2>' +
-        (selEvents.length ? '<ul class="ev-list">' + selEvents.map(chip).join('') + '</ul>' : '<p class="muted" style="margin-top:var(--space-1a)">ไม่มีรายการในวันนี้ — เพิ่มวันสอบที่แดชบอร์ด หรือเพิ่มงานที่หน้า งาน & โฟกัส</p>') +
+        (selEvents.length ? '<ul class="ev-list">' + selEvents.map(chip).join('') + '</ul>' : ('<p class="muted" style="margin-top:var(--space-1a)">' + _t('ไม่มีรายการในวันนี้ — เพิ่มวันสอบที่แดชบอร์ด หรือเพิ่มงานที่หน้า งาน & โฟกัส') + '</p>')) +
         '</section>';
     } else {
       body = '<div class="cal-week">' + ui.DAY_NAMES.map(function (name, i) {
         var d = ui.addDays(from, i), key = M.dayKey(d), evs = events[key] || [];
         return '<section class="day-col' + (key === M.dayKey(today) ? ' is-today' : '') + '" aria-label="' + ui.fmtDateLong(d) + '"><header class="day-head"><div><p class="day-name">' + name + '</p><p class="list-meta">' + ui.fmtDate(d, { day: 'numeric', month: 'short' }) + '</p></div></header>' +
-          (evs.length ? '<ul class="ev-list">' + evs.map(chip).join('') + '</ul>' : '<p class="day-empty">ไม่มีรายการ</p>') + '</section>';
+          (evs.length ? '<ul class="ev-list">' + evs.map(chip).join('') + '</ul>' : ('<p class="day-empty">' + _t('ไม่มีรายการ') + '</p>')) + '</section>';
       }).join('') + '</div>';
     }
 
     var rStar = data.settings().rStar;
     var learned = data.list('topics').filter(function (t) { return t.lastReview; });
-    var calc = '<div class="calc-block"><p class="calc-formula">t = −S · ln(R*)  ,  วันทบทวน = วันทบทวนล่าสุด + t</p><p class="calc-step">R* = ' + rStar + ' → ln(' + rStar + ') = ' + ui.fmtNum(Math.log(rStar), 4) + '</p></div>' +
+    var calc = ('<div class="calc-block"><p class="calc-formula">t = −S · ln(R*)  ,  ' + _t('วันทบทวน = วันทบทวนล่าสุด + t') + '</p><p class="calc-step">R* = ') + rStar + ' → ln(' + rStar + ') = ' + ui.fmtNum(Math.log(rStar), 4) + '</p></div>' +
       (learned.length ? learned.map(function (t) {
         var days = M.nextReviewDays(t.S, rStar), due = M.nextReviewDate(t.lastReview, t.S, rStar);
-        return '<div class="calc-block"><p class="calc-result">' + esc(t.name) + '</p><p class="calc-step">t = −' + ui.fmtNum(t.S, 3) + ' × (' + ui.fmtNum(Math.log(rStar), 4) + ') = <span class="calc-result">' + ui.fmtNum(days, 4) + ' วัน</span> (' + ui.fmtNum(days * 24, 1) + ' ชั่วโมง)</p>' +
-          '<p class="calc-step">' + ui.fmtDate(t.lastReview) + ' ' + ui.fmtTime(t.lastReview) + ' + ' + ui.fmtNum(days, 2) + ' วัน = ' + ui.fmtDate(due) + ' ' + ui.fmtTime(due) + '</p></div>';
-      }).join('') : '<p class="calc-step">ยังไม่มีหัวข้อที่เรียนจบ จึงยังไม่มีวันทบทวน</p>');
+        return '<div class="calc-block"><p class="calc-result">' + esc(t.name) + '</p><p class="calc-step">t = −' + ui.fmtNum(t.S, 3) + ' × (' + ui.fmtNum(Math.log(rStar), 4) + ') = <span class="calc-result">' + ui.fmtNum(days, 4) + (' ' + _t('วัน') + '</span> (') + ui.fmtNum(days * 24, 1) + (' ' + _t('ชั่วโมง)') + '</p>') +
+          '<p class="calc-step">' + ui.fmtDate(t.lastReview) + ' ' + ui.fmtTime(t.lastReview) + ' + ' + ui.fmtNum(days, 2) + (' ' + _t('วัน = ')) + ui.fmtDate(due) + ' ' + ui.fmtTime(due) + '</p></div>';
+      }).join('') : ('<p class="calc-step">' + _t('ยังไม่มีหัวข้อที่เรียนจบ จึงยังไม่มีวันทบทวน') + '</p>'));
 
     var root = document.createElement('div');
     root.innerHTML =
-      '<header class="page-head"><div><p class="page-eyebrow">ปฏิทิน</p><h1 class="page-title">' + esc(title) + '</h1>' +
-        '<p class="page-desc">วันสอบ กำหนดส่งงาน คาบเรียน และวันที่ต้องทบทวนตามเส้นโค้งการลืม</p></div>' +
+      ('<header class="page-head"><div><p class="page-eyebrow">' + _t('ปฏิทิน') + '</p><h1 class="page-title">') + esc(title) + '</h1>' +
+        ('<p class="page-desc">' + _t('วันสอบ กำหนดส่งงาน คาบเรียน และวันที่ต้องทบทวนตามเส้นโค้งการลืม') + '</p></div>') +
         '<div class="row">' +
-          '<div class="segmented" role="group" aria-label="มุมมอง"><button type="button" data-action="view" data-id="month" aria-pressed="' + (view === 'month') + '">รายเดือน</button><button type="button" data-action="view" data-id="week" aria-pressed="' + (view === 'week') + '">รายสัปดาห์</button></div>' +
-          '<button type="button" class="btn btn-icon" data-action="prev" aria-label="' + (view === 'month' ? 'เดือนก่อน' : 'สัปดาห์ก่อน') + '">' + icon('chevronL') + '</button>' +
-          '<button type="button" class="btn btn-sm" data-action="today">วันนี้</button>' +
-          '<button type="button" class="btn btn-icon" data-action="next" aria-label="' + (view === 'month' ? 'เดือนถัดไป' : 'สัปดาห์ถัดไป') + '">' + icon('chevronR') + '</button>' +
+          ('<div class="segmented" role="group" aria-label="' + _t('มุมมอง') + '"><button type="button" data-action="view" data-id="month" aria-pressed="') + (view === 'month') + ('">' + _t('รายเดือน') + '</button><button type="button" data-action="view" data-id="week" aria-pressed="') + (view === 'week') + ('">' + _t('รายสัปดาห์') + '</button></div>') +
+          '<button type="button" class="btn btn-icon" data-action="prev" aria-label="' + (view === 'month' ? _t('เดือนก่อน') : _t('สัปดาห์ก่อน')) + '">' + icon('chevronL') + '</button>' +
+          ('<button type="button" class="btn btn-sm" data-action="today">' + _t('วันนี้') + '</button>') +
+          '<button type="button" class="btn btn-icon" data-action="next" aria-label="' + (view === 'month' ? _t('เดือนถัดไป') : _t('สัปดาห์ถัดไป')) + '">' + icon('chevronR') + '</button>' +
         '</div></header>' +
-      '<div class="row-between cal-toolbar"><ul class="legend" aria-label="คำอธิบายสี">' + Object.keys(TYPES).map(function (t) { return '<li><i class="dot-' + t + '" aria-hidden="true"></i>' + TYPES[t].label + '</li>'; }).join('') + '</ul>' + ui.calcButton('cal') + '</div>' +
+      ('<div class="row-between cal-toolbar"><ul class="legend" aria-label="' + _t('คำอธิบายสี') + '">') + Object.keys(TYPES).map(function (t) { return '<li><i class="dot-' + t + '" aria-hidden="true"></i>' + TYPES[t].label + '</li>'; }).join('') + '</ul>' + ui.calcButton('cal') + '</div>' +
       ui.calcPanel('cal', calc) +
       body;
     outlet.appendChild(root);
@@ -167,5 +168,5 @@
     });
   }
 
-  SSP.router.register('calendar', { title: 'ปฏิทิน', render: render });
+  SSP.router.register('calendar', { title: _t('ปฏิทิน'), render: render });
 })();
