@@ -60,6 +60,7 @@
       try {
         if (!window.firebase.apps.length) window.firebase.initializeApp(FIREBASE_CONFIG);
         this.auth = window.firebase.auth();
+        this.auth.languageCode = 'th';   // อีเมลจาก Firebase (เช่น ลืมรหัสผ่าน) เป็นภาษาไทย
         this.db = window.firebase.firestore();
         this.available = true;
       } catch (e) { console.warn('Firebase ใช้งานไม่ได้ ใช้โหมดเก็บในเครื่องแทน', e); }
@@ -163,4 +164,5 @@
 
   SSP.Store = Store;
   SSP.Cloud = Cloud;
+  SSP.FIREBASE_CONFIG = FIREBASE_CONFIG;
 })();

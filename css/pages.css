@@ -62,6 +62,7 @@
 .day-col.is-today { border-color: var(--color-border-strong); }
 .day-col.is-drop { border-color: var(--color-accent); background: var(--color-accent-soft); }
 .day-head { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-1); }
+.day-head > :first-child { min-width: 0; }
 .day-name { font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold); }
 .day-empty { font-size: var(--font-size-xs); color: var(--color-text-secondary); }
 .slot-list { display: flex; flex-direction: column; gap: var(--space-1a); }

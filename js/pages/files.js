@@ -1,11 +1,12 @@
-/* pages/files.js — เพิ่มไฟล์เนื้อหา + สรุปด้วย AI (mock)
- * .txt / .md อ่านในเครื่องด้วย FileReader (ไม่อัปโหลดออกนอกเครื่อง)
- * .pdf ยังไม่รองรับ จะใช้ได้เมื่อเชื่อม AI จริง
+/* pages/files.js — เพิ่มไฟล์เนื้อหา + สรุปด้วย AI
+ * .txt / .md อ่านในเครื่องด้วย FileReader
+ * .pdf ส่งให้ AI จริง (Gemini) ถอดข้อความ แล้วเก็บเฉพาะข้อความ — ใช้ได้เมื่อเชื่อม AI จริงแล้วเท่านั้น
  */
 (function () {
   'use strict';
   var SSP = (window.SSP = window.SSP || {});
   var MAX_BYTES = 300 * 1024; // จำกัดขนาดเพื่อไม่ให้ localStorage เต็ม
+  var MAX_PDF_BYTES = 10 * 1024 * 1024; // PDF ส่งให้ AI ได้ไม่เกิน 10 MB
   var openId = null;
 
   function fmtSize(b) { return b < 1024 ? b + ' B' : (b / 1024).toFixed(1) + ' KB'; }
@@ -14,6 +15,7 @@
     var ui = SSP.ui, data = SSP.data;
     Array.prototype.forEach.call(fileList, function (file) {
       var ext = (file.name.split('.').pop() || '').toLowerCase();
+      if (ext === 'pdf' && SSP.AI.AI_ENABLED) { readPdf(file, statusEl); return; }
       if (ext === 'pdf') {
         var list = data.list('files');
         list.unshift({ id: SSP.Store.uid('file'), name: file.name, size: file.size, kind: 'pdf', text: '', summary: null, createdAt: new Date().toISOString() });
@@ -34,6 +36,26 @@
       reader.readAsText(file, 'utf-8');
     });
   }
+  /** ส่ง PDF ให้ AI ถอดข้อความ แล้วเก็บเป็นไฟล์ข้อความ */
+  function readPdf(file, statusEl) {
+    var ui = SSP.ui, data = SSP.data;
+    if (file.size > MAX_PDF_BYTES) { showError(statusEl, '"' + file.name + '" ใหญ่เกิน 10 MB'); return; }
+    var reader = new FileReader();
+    reader.onload = function () {
+      ui.toast('กำลังให้ AI อ่าน ' + file.name + ' …');
+      var base64 = String(reader.result).split(',')[1];
+      SSP.AI.provider.extractText(base64, 'application/pdf').then(function (text) {
+        text = String(text || '').slice(0, MAX_BYTES);
+        if (!text.trim()) { showError(statusEl, 'AI อ่านข้อความจาก "' + file.name + '" ไม่ได้ (อาจเป็นไฟล์รูปภาพล้วน)'); return; }
+        var list = data.list('files');
+        list.unshift({ id: SSP.Store.uid('file'), name: file.name, size: file.size, kind: 'text', fromPdf: true, text: text, summary: null, createdAt: new Date().toISOString() });
+        if (data.save('files', list)) { ui.toast('อ่าน ' + file.name + ' แล้ว', 'success'); SSP.router.refresh(); }
+      }, function () { showError(statusEl, 'AI อ่าน "' + file.name + '" ไม่สำเร็จ ลองใหม่อีกครั้ง หรือใช้ไฟล์ .txt / .md แทน'); });
+    };
+    reader.onerror = function () { showError(statusEl, 'อ่านไฟล์ "' + file.name + '" ไม่สำเร็จ'); };
+    reader.readAsDataURL(file);
+  }
+
   function showError(el, msg) {
     if (!el) return SSP.ui.toast(msg, 'error');
     el.hidden = false;
@@ -49,7 +71,7 @@
       return '<li class="file-item">' +
         '<div class="list-item"><span class="empty-icon" aria-hidden="true">' + icon('files') + '</span>' +
         '<div class="list-main"><p class="list-title truncate" title="' + esc(f.name) + '">' + esc(f.name) + '</p><p class="list-meta"><span>' + fmtSize(f.size) + '</span><span>' + ui.fmtDate(f.createdAt) + '</span>' +
-          (f.kind === 'pdf' ? '<span class="badge badge-warning">PDF · รอเชื่อม AI</span>' : f.summary ? '<span class="badge badge-success">สรุปแล้ว</span>' : '') + '</p></div>' +
+          (f.kind === 'pdf' ? '<span class="badge badge-warning">PDF · รอเชื่อม AI</span>' : (f.fromPdf ? '<span class="badge">PDF</span>' : '') + (f.summary ? '<span class="badge badge-success">สรุปแล้ว</span>' : '')) + '</p></div>' +
         '<div class="list-actions">' +
           (f.kind === 'text' ? '<button type="button" class="btn btn-sm" data-action="toggle" data-id="' + esc(f.id) + '" aria-expanded="' + isOpen + '">' + (isOpen ? 'ซ่อน' : 'เปิดดู') + '</button>' +
             '<button type="button" class="btn btn-sm" data-action="summarize" data-id="' + esc(f.id) + '">' + icon('sparkle') + 'สรุป</button>' : '<button type="button" class="btn btn-sm" disabled title="รองรับเมื่อเชื่อม AI จริง">' + icon('sparkle') + 'สรุป</button>') +
@@ -59,7 +81,7 @@
         '<div class="file-summary" data-summary="' + esc(f.id) + '" aria-live="polite">' + (f.summary ? summaryHtml(f.summary) : '') + '</div>' +
         (isOpen ? '<pre class="file-text wrap" tabindex="0" aria-label="เนื้อหาไฟล์ ' + esc(f.name) + '">' + esc(f.text) + '</pre>' : '') +
         '</li>';
-    }).join('') + '</ul>' : ui.empty({ icon: 'upload', title: 'ยังไม่มีไฟล์ — เพิ่มไฟล์เนื้อหาแรก', text: 'รองรับ .txt และ .md อ่านในเครื่องนี้ ไม่อัปโหลดออกไปไหน' });
+    }).join('') + '</ul>' : ui.empty({ icon: 'upload', title: 'ยังไม่มีไฟล์ — เพิ่มไฟล์เนื้อหาแรก', text: SSP.AI.AI_ENABLED ? 'รองรับ .txt, .md และ .pdf' : 'รองรับ .txt และ .md' });
 
     var root = document.createElement('div');
     root.innerHTML =
@@ -68,7 +90,7 @@
       '<label class="dropzone" for="file-input" data-drop>' +
         '<span class="empty-icon" aria-hidden="true">' + icon('upload') + '</span>' +
         '<span class="empty-title">ลากไฟล์มาวาง หรือกดเพื่อเลือกไฟล์</span>' +
-        '<span class="empty-text">.txt, .md (สูงสุด 300 KB) · .pdf รองรับเมื่อเชื่อม AI จริง</span>' +
+        '<span class="empty-text">' + (SSP.AI.AI_ENABLED ? '.txt, .md (สูงสุด 300 KB) · .pdf (สูงสุด 10 MB ให้ AI อ่าน)' : '.txt, .md (สูงสุด 300 KB) · .pdf รองรับเมื่อเชื่อม AI จริง') + '</span>' +
         '<input id="file-input" class="sr-only" type="file" accept=".txt,.md,.pdf,text/plain,text/markdown,application/pdf" multiple>' +
       '</label>' +
       '<p class="field-error" data-file-err role="alert" hidden></p>' +

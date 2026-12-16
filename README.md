@@ -99,30 +99,29 @@ old/                 ไฟล์เวอร์ชันก่อนหน้�
 - `Store.set` เขียน cache ทันที แล้วส่งขึ้น Firestore หลังหน่วง 600ms (`SSP.Cloud.push`) ตอนออกจากระบบจะส่งที่ค้างทั้งหมด (`SSP.Cloud.flush`)
 - `js/auth.js` มี `cloudSignIn`, `cloudSignUp`, `resetPassword`, `startCloud`
 
-## วิธีเชื่อม AI จริงในอนาคต
+## AI จริง (Gemini ผ่าน Firebase AI Logic)
 
-`js/ai.js` กำหนด interface `AIProvider` ที่มี 3 เมธอด คืนค่าเป็น Promise
+- โค้ดอยู่ใน `js/ai.js` (`GeminiProvider`) ใช้รุ่น `gemini-3.8-flash` ฟรีบนแพ็กเกจ Spark
+- ไม่มี API key ในโค้ด Firebase ตรวจว่าคำขอมาจากเว็บเราจริงด้วย **App Check (reCAPTCHA v3)** ซึ่ง Firebase บังคับใช้กับ AI Logic ตั้งแต่ 2 พ.ย. 2026
+- AI จริงเปิดเมื่อ (1) เปิดผ่านเว็บ และ (2) ใส่ `RECAPTCHA_SITE_KEY` ใน `js/ai.js` ถ้าไม่ครบหรือเรียกไม่สำเร็จ จะใช้ `MockProvider` แทนอัตโนมัติ
+- ใช้กับ: สรุปไฟล์, สร้าง Quiz, สร้าง Flashcard และอ่าน PDF (ส่ง PDF ให้ AI ถอดข้อความ แล้วเก็บเฉพาะข้อความ)
+- เนื้อหาที่ส่งให้ AI จะถูกประมวลผลโดย Google
 
-- `summarize(text)` → `{ summary, bullets[] }`
-- `generateQuiz(topic, n)` → `[{ question, choices[], answer }]`
-- `generateFlashcards(text)` → `[{ front, back }]`
+ขั้นตอนตั้งค่า (ทำครั้งเดียว)
+1. Firebase Console → AI services → AI Logic → Get started → เลือก Gemini Developer API
+2. https://www.google.com/recaptcha/admin/create → เลือก reCAPTCHA v3 → โดเมน `eoswda.github.io` → ได้ site key และ secret key
+3. Firebase Console → Security → App Check → แท็บ Apps → เลือกเว็บแอป → reCAPTCHA → วาง secret key → Save
+4. App Check → แท็บ APIs → Firebase AI Logic → Enforce
+5. ใส่ site key ใน `RECAPTCHA_SITE_KEY` ของ `js/ai.js`
 
-ตอนนี้ใช้ `MockProvider` (หน่วงเวลาจำลอง 800–1500ms) และ `AI_ENABLED = false` ทุกจุดที่เป็น AI มีป้าย "AI · ตัวอย่าง"
+## ส่วนที่ใช้ข้อมูลจำลอง (mock) เมื่อไม่มี AI จริง
 
-ขั้นตอนเชื่อมของจริง
-
-1. **ห้ามใส่ API key ในโค้ดฝั่งเบราว์เซอร์** เพราะใครก็เปิดดูได้ ให้ทำ backend ตัวกลางเล็กๆ (เช่น Firebase Cloud Functions) ที่เก็บ key ไว้ฝั่งเซิร์ฟเวอร์
-2. เขียนคลาสใหม่ เช่น `RemoteProvider` ที่สืบทอดจาก `AIProvider` แล้ว `fetch` ไปที่ backend ตัวกลางนั้น
-3. ตั้ง `AI_ENABLED = true` และ `provider: new RemoteProvider()` ใน `js/ai.js`
-4. ไฟล์ .pdf จะรองรับได้เมื่อ backend อ่าน PDF ได้ (ตอนนี้หน้าไฟล์แสดงว่า "รองรับเมื่อเชื่อม AI จริง")
-
-## สิ่งที่ยังเป็นข้อมูลจำลอง (mock)
-
-- การสรุปเนื้อหา: ดึงประโยคแรกๆ จากไฟล์ ไม่ใช่ AI จริง
+ใช้เมื่อเปิดผ่าน file://, ยังไม่ใส่ `RECAPTCHA_SITE_KEY` หรือเรียก AI จริงไม่สำเร็จ (ป้ายจะเป็น "AI · ตัวอย่าง")
+- การสรุปเนื้อหา: ดึงประโยคแรกๆ จากไฟล์
 - Quiz: ถ้าหัวข้อมีการ์ด ≥ 2 ใบ คำถามสร้างจากการ์ด ถ้าไม่มีใช้คำถามตัวอย่างทั่วไป
-- สร้าง flashcard ด้วย AI: แยกบรรทัดรูปแบบ "คำ: ความหมาย" เป็นการ์ด
-- การอ่านไฟล์ .pdf
-- ระบบบัญชี: ไม่มีรหัสผ่าน ข้อมูลอยู่ในเบราว์เซอร์เครื่องเดียว
+- สร้าง flashcard: แยกบรรทัดรูปแบบ "คำ: ความหมาย" เป็นการ์ด
+- ไฟล์ .pdf: เก็บชื่อไว้ อ่านเนื้อหาไม่ได้
+- บัญชีในเครื่อง (เมื่อเปิดผ่าน file://): ไม่มีรหัสผ่าน ข้อมูลอยู่ในเบราว์เซอร์เครื่องเดียว
 
 ## การเข้าถึง (Accessibility)
 

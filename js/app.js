@@ -403,7 +403,12 @@
   ];
   var DEMO_TEXT = 'โหมดสาธิต — ข้อมูลเก็บในเบราว์เซอร์นี้เท่านั้น';
   var CLOUD_TEXT = 'บัญชีออนไลน์ — ข้อมูลซิงก์กับคลาวด์ เข้าจากเครื่องไหนก็ได้';
-  function badgeText() { return SSP.auth.current && SSP.auth.current.cloud ? CLOUD_TEXT : DEMO_TEXT; }
+  var LOCAL_TEXT = 'บัญชีในเครื่อง — ข้อมูลเก็บในเบราว์เซอร์นี้เท่านั้น';
+  /** ป้ายด้านบน: บัญชีตัวอย่าง / บัญชีในเครื่อง / บัญชีออนไลน์ */
+  function badgeText() {
+    var u = SSP.auth.current || {};
+    return u.demo ? DEMO_TEXT : u.cloud ? CLOUD_TEXT : LOCAL_TEXT;
+  }
 
   function initials(name) { return esc(String(name || '?').trim().charAt(0).toUpperCase()); }
 
@@ -516,7 +521,7 @@
           '<div class="login-or"><span>หรือ</span></div>' +
           '<button type="button" class="btn btn-block" data-demo>' + icon('sparkle') + 'เข้าใช้บัญชีตัวอย่าง</button>' +
           '<p class="field-hint" style="text-align:center">บัญชีตัวอย่างเก็บข้อมูลในเครื่องนี้ และโหลดข้อมูลชุดใหม่ทุกครั้งที่กด</p>' +
-          '<p class="demo-badge login-badge" role="note"><span class="dot" aria-hidden="true"></span>' + (cloud ? 'บัญชีออนไลน์ซิงก์ข้อมูลผ่าน Firebase' : DEMO_TEXT) + '</p>' +
+          '<p class="demo-badge login-badge" role="note"><span class="dot" aria-hidden="true"></span>' + (cloud ? 'บัญชีออนไลน์ซิงก์ข้อมูลผ่าน Firebase' : LOCAL_TEXT) + '</p>' +
         '</section>' +
       '</main>';
 

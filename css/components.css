@@ -37,7 +37,7 @@
 .btn-danger:hover { --btn-bg: var(--color-danger-soft); --btn-border: var(--color-danger); }
 
 .btn-sm { min-height: 36px; padding: 0 var(--space-2a); font-size: var(--font-size-xs); }
-.btn-icon { width: var(--touch-target); padding: 0; }
+.btn-icon { width: var(--touch-target); padding: 0; flex-shrink: 0; }
 .btn-icon.btn-sm { width: 36px; }
 .btn-block { width: 100%; }
 

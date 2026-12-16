@@ -101,7 +101,7 @@
       }
     }
   };
-  function aiNote() { return SSP.ui.aiBadge() + ' <span class="muted">คำถามจำลอง ยังไม่ได้เชื่อม AI จริง</span>'; }
+  function aiNote() { return SSP.ui.aiBadge() + ' <span class="muted">' + (SSP.AI.AI_ENABLED ? 'คำถามสร้างโดย AI ควรตรวจความถูกต้องอีกครั้ง' : 'คำถามจำลอง ยังไม่ได้เชื่อม AI จริง') + '</span>'; }
   SSP.quiz = Quiz;
 
   /* =========================================================
