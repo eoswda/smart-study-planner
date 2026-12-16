@@ -140,7 +140,16 @@
         model: GEMINI_MODEL,
         generationConfig: { responseMimeType: 'application/json', responseSchema: makeSchema(r.mod.Schema) }
       });
-      return model.generateContent(filePart ? [prompt, filePart] : prompt);
+      var req = filePart ? [prompt, filePart] : prompt;
+      // ถ้าเซิร์ฟเวอร์ Gemini ยุ่ง (429/503) ลองใหม่สูงสุด 2 ครั้ง ห่าง 1.5 และ 3 วินาที
+      function attempt(n) {
+        return model.generateContent(req).catch(function (err) {
+          var busy = /\b(429|503)\b|OVERLOADED|UNAVAILABLE/.test(String(err && err.message));
+          if (!busy || n >= 2) throw err;
+          return new Promise(function (res) { setTimeout(res, 1500 * (n + 1)); }).then(function () { return attempt(n + 1); });
+        });
+      }
+      return attempt(0);
     }).then(function (res) { return JSON.parse(res.response.text()); });
   };
 

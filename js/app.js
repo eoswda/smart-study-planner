@@ -42,6 +42,8 @@
     book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
     alert: '<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',
     move: '<path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/>',
+    eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    eyeOff: '<path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
     logo: '<path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/>'
   };
   function icon(name, label) {
@@ -430,7 +432,7 @@
           '</div>' +
         '</aside>' +
         '<main class="main" id="main">' +
-          '<div class="topbar"><span class="demo-badge" role="note"><span class="dot" aria-hidden="true"></span><span class="truncate">' + DEMO_TEXT + '</span></span></div>' +
+          '<div class="topbar"><span class="demo-badge" role="note"><span class="dot" aria-hidden="true"></span><span class="truncate">' + esc(badgeText()) + '</span></span></div>' +
           '<div id="outlet" class="page" tabindex="-1"></div>' +
         '</main>' +
         '<nav class="bottom-nav" aria-label="เมนูหลัก (มือถือ)"><ul>' +
@@ -495,7 +497,8 @@
         '<form class="stack login-form" novalidate>' +
           (signup ? '<div class="field"><label for="lg-name">ชื่อ</label><input class="input" id="lg-name" name="name" autocomplete="name" placeholder="เช่น สมหญิง" maxlength="40"></div>' : '') +
           '<div class="field"><label for="lg-email">อีเมล</label><input class="input" id="lg-email" name="email" type="email" autocomplete="email" placeholder="name@school.ac.th"></div>' +
-          '<div class="field"><label for="lg-pass">รหัสผ่าน</label><input class="input" id="lg-pass" name="password" type="password" autocomplete="' + (signup ? 'new-password' : 'current-password') + '" placeholder="' + (signup ? 'อย่างน้อย 6 ตัวอักษร' : '') + '"></div>' +
+          '<div class="field"><label for="lg-pass">รหัสผ่าน</label><div class="input-wrap"><input class="input" id="lg-pass" name="password" type="password" autocomplete="' + (signup ? 'new-password' : 'current-password') + '" placeholder="' + (signup ? 'อย่างน้อย 6 ตัวอักษร' : '') + '">' +
+            '<button type="button" class="btn btn-ghost btn-icon btn-sm input-addon" data-toggle-pass aria-controls="lg-pass" aria-pressed="false" aria-label="แสดงรหัสผ่าน">' + icon('eye') + '</button></div></div>' +
           '<button type="submit" class="btn btn-primary btn-block">' + (signup ? 'สร้างบัญชี' : 'เข้าสู่ระบบ') + '</button>' +
           (signup ? '<p class="field-hint">รหัสผ่านถูกเก็บโดย Firebase Authentication แอปนี้ไม่ได้เก็บรหัสผ่านเอง</p>'
                   : '<button type="button" class="btn btn-ghost btn-sm" data-reset style="align-self:center">ลืมรหัสผ่าน?</button>') +
@@ -555,6 +558,14 @@
         startApp(r.isNew ? 'สร้างบัญชีแล้ว ยินดีต้อนรับ ' + r.user.name + ' — เริ่มจากเพิ่มวิชาในหน้าแผนการเรียน' : 'ยินดีต้อนรับกลับ ' + r.user.name);
         if (r.syncError) toast(r.syncError, 'error');
       });
+    });
+    var tp = root.querySelector('[data-toggle-pass]');
+    if (tp) tp.addEventListener('click', function () {
+      var inp = root.querySelector('#lg-pass'), show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      tp.setAttribute('aria-pressed', String(show));
+      tp.setAttribute('aria-label', show ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน');
+      tp.innerHTML = icon(show ? 'eyeOff' : 'eye');
     });
     var reset = root.querySelector('[data-reset]');
     if (reset) reset.addEventListener('click', function () {

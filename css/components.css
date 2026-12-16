@@ -282,3 +282,8 @@
   .btn-icon.btn-sm { width: var(--touch-target); }
   .segmented button { min-height: var(--touch-target); }
 }
+
+/* ช่องกรอกที่มีปุ่มด้านขวา (เช่น แสดง/ซ่อนรหัสผ่าน) */
+.input-wrap { position: relative; }
+.input-wrap .input { padding-right: calc(var(--touch-target) + var(--space-1a)); }
+.input-addon { position: absolute; right: var(--space-1); top: 50%; transform: translateY(-50%); }
