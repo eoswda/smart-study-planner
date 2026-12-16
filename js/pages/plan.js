@@ -65,7 +65,7 @@
       var plan = SSP.Store.get('plan', { slots: [] });
       var fields = { subjectId: v.subjectId, day: Number(v.day), start: v.start, minutes: Math.round(mins) };
       if (isEdit) plan.slots = plan.slots.map(function (s) { return s.id === slot.id ? Object.assign({}, s, fields) : s; });
-      else plan.slots.push(Object.assign({ id: SSP.Store.uid('slot') }, fields));
+      else plan.slots.push(Object.assign({ id: SSP.Store.uid('slot'), createdAt: new Date().toISOString() }, fields));   // createdAt ใช้ตรวจภารกิจรายวัน
       SSP.Store.set('plan', plan);
       m.close();
       ui.toast(isEdit ? 'แก้ไขคาบแล้ว' : 'เพิ่มคาบแล้ว', 'success');

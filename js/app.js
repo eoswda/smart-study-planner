@@ -42,6 +42,9 @@
     book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
     alert: '<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',
     move: '<path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+    message: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',
+    chevronUD: '<path d="M8 9l4-4 4 4M8 15l4 4 4-4"/>',
     eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
     eyeOff: '<path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6A17 17 0 0 0 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
     logo: '<path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/>'
@@ -401,7 +404,7 @@
     { route: 'stats', label: 'สถิติ', icon: 'stats' },
     { route: 'flashcards', label: 'หัวข้อ & Flashcard', short: 'Flashcard', icon: 'cards' },
     { route: 'files', label: 'ไฟล์เนื้อหา', short: 'ไฟล์', icon: 'files' },
-    { route: 'settings', label: 'ตั้งค่า', icon: 'settings' }
+    { route: 'streak', label: 'Streak', icon: 'flame', mobile: true, streak: true }
   ];
   var DEMO_TEXT = 'โหมดสาธิต — ข้อมูลเก็บในเบราว์เซอร์นี้เท่านั้น';
   var CLOUD_TEXT = 'บัญชีออนไลน์ — ข้อมูลซิงก์กับคลาวด์ เข้าจากเครื่องไหนก็ได้';
@@ -423,27 +426,34 @@
         '<aside class="sidebar" aria-label="เมนูหลัก">' +
           '<div class="brand"><span class="brand-mark">' + icon('logo') + '</span><span class="truncate">Smart Study Planner</span></div>' +
           '<nav aria-label="เมนูหลัก"><ul class="nav-list">' + NAV.map(function (n) {
-            return '<li><a class="nav-link" href="#/' + n.route + '" data-route="' + n.route + '">' + icon(n.icon) + '<span class="truncate">' + n.label + '</span></a></li>';
+            return '<li><a class="nav-link" href="#/' + n.route + '" data-route="' + n.route + '">' + navIcon(n) + '<span class="truncate">' + n.label + '</span>' + (n.streak ? streakCount() : '') + '</a></li>';
           }).join('') + '</ul></nav>' +
           '<div class="sidebar-foot">' +
-            '<div class="user-chip"><span class="avatar" aria-hidden="true">' + initials(user.name) + '</span>' +
-              '<div style="min-width:0"><p class="truncate" style="font-size:var(--font-size-sm)">' + esc(user.name) + '</p><p class="truncate muted" style="font-size:var(--font-size-xs)">' + esc(user.email) + '</p></div></div>' +
-            '<button type="button" class="btn btn-ghost btn-sm" data-logout style="justify-content:flex-start">' + icon('logout') + 'ออกจากระบบ</button>' +
+            '<button type="button" class="account-btn" data-account aria-haspopup="menu" aria-expanded="false" aria-controls="account-menu" aria-label="' + esc(SSP.t('เมนูบัญชี') + ': ' + user.name) + '">' +
+              '<span class="avatar" aria-hidden="true">' + initials(user.name) + '</span>' +
+              '<span class="account-text"><span class="account-name truncate" style="display:block">' + esc(user.name) + '</span><span class="account-email truncate" style="display:block">' + esc(user.email) + '</span></span>' +
+              icon('chevronUD') + '</button>' +
           '</div>' +
         '</aside>' +
         '<main class="main" id="main">' +
-          '<div class="topbar"><span class="demo-badge" role="note"><span class="dot" aria-hidden="true"></span><span class="truncate">' + esc(badgeText()) + '</span></span></div>' +
+          '<div class="topbar"><span class="demo-badge" role="note"><span class="dot" aria-hidden="true"></span><span class="truncate">' + esc(badgeText()) + '</span></span>' +
+            '<button type="button" class="account-avatar-btn" data-account aria-haspopup="menu" aria-expanded="false" aria-controls="account-menu" aria-label="' + esc(SSP.t('เมนูบัญชี') + ': ' + user.name) + '"><span class="avatar" aria-hidden="true">' + initials(user.name) + '</span></button></div>' +
           '<div id="outlet" class="page" tabindex="-1"></div>' +
         '</main>' +
         '<nav class="bottom-nav" aria-label="เมนูหลัก (มือถือ)"><ul>' +
           NAV.filter(function (n) { return n.mobile; }).map(function (n) {
-            return '<li><a href="#/' + n.route + '" data-route="' + n.route + '">' + icon(n.icon) + '<span>' + (n.short || n.label) + '</span></a></li>';
+            return '<li><a href="#/' + n.route + '" data-route="' + n.route + '">' + navIcon(n) + '<span>' + (n.short || n.label) + '</span>' + (n.streak ? streakCount() : '') + '</a></li>';
           }).join('') +
           '<li><button type="button" data-more aria-haspopup="dialog">' + icon('more') + '<span>เพิ่มเติม</span></button></li>' +
         '</ul></nav>' +
       '</div>';
 
-    root.querySelector('[data-logout]').addEventListener('click', logout);
+    root.querySelectorAll('[data-account]').forEach(function (b) {
+      b.addEventListener('click', function () { if (accountMenu.isOpen()) accountMenu.close(true); else accountMenu.open(b); });
+      b.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); accountMenu.open(b, e.key === 'ArrowUp' ? 'last' : 'first'); }
+      });
+    });
     root.querySelector('[data-more]').addEventListener('click', function () {
       var m = modal({
         title: 'เมนูเพิ่มเติม',
@@ -462,6 +472,188 @@
     history.replaceState(null, '', location.pathname + location.search);
     renderLogin();
   }
+
+  /** ไอคอนเมนู (Streak ใช้ไฟสีตามสถานะ) */
+  function navIcon(n) {
+    if (!n.streak || !SSP.streakUI) return icon(n.icon);
+    var s = SSP.streak.compute();
+    return SSP.streakUI.flameSvg(s.todayLit ? 'is-lit is-small' : 'is-off', 20);
+  }
+  function streakCount(s) {
+    s = s || SSP.streak.compute();
+    return '<span class="nav-count' + (s.todayLit ? ' is-lit' : '') + '" data-streak-count aria-label="' + esc(SSP.t('{n} วันต่อเนื่อง', { n: s.current })) + '">' + s.current + '</span>';
+  }
+  /** อัปเดตตัวเลข streak ในเมนูโดยไม่วาดหน้าใหม่ */
+  function updateStreakNav(s) {
+    s = s || SSP.streak.compute();
+    document.querySelectorAll('[data-route="streak"]').forEach(function (a) {
+      var c = a.querySelector('[data-streak-count]');
+      if (c) c.outerHTML = streakCount(s);
+      var f = a.querySelector('svg');
+      if (f) f.outerHTML = SSP.streakUI.flameSvg(s.todayLit ? 'is-lit is-small' : 'is-off', 20);
+    });
+  }
+
+  /* =========================================================
+     เมนูบัญชี (popover บนเดสก์ท็อป / bottom sheet บนมือถือ)
+     role="menu" + "menuitem", ↑↓ เลื่อน, → เปิดเมนูย่อย, ← หรือ Esc ปิดแล้วคืน focus
+     ========================================================= */
+  var accountMenu = (function () {
+    var el = null, back = null, opener = null, sub = null;
+    function items(container) { return Array.prototype.slice.call(container.querySelectorAll(':scope > [role="menuitem"], :scope > [role="menuitemradio"], :scope > .menu-sub-wrap > [role="menuitem"]')).filter(function (b) { return !b.disabled; }); }
+    function focusItem(list, i) { if (!list.length) return; list[(i + list.length) % list.length].focus(); }
+    function isSheet() { return window.matchMedia('(max-width: 767px)').matches; }
+
+    function build() {
+      var user = SSP.auth.current, lang = SSP.i18n.lang(), T = SSP.t;
+      var html =
+        '<p class="menu-header truncate" role="presentation">' + esc(user.email) + '</p>' +
+        '<button type="button" class="menu-item" role="menuitem" data-mi="settings">' + icon('settings') + '<span class="menu-label">' + T('ตั้งค่า') + '</span><kbd aria-hidden="true">Ctrl+,</kbd></button>' +
+        '<div class="menu-sub-wrap">' +
+          '<button type="button" class="menu-item" role="menuitem" data-mi="lang" aria-haspopup="menu" aria-expanded="false" aria-controls="lang-menu">' + icon('globe') + '<span class="menu-label">' + T('ภาษา') + '</span>' + icon('chevronR') + '</button>' +
+          '<div class="menu menu-sub" id="lang-menu" role="menu" aria-label="' + T('ภาษา') + '" hidden>' +
+            '<button type="button" class="menu-item" role="menuitemradio" data-lang="th" aria-checked="' + (lang === 'th') + '"><span class="menu-label">ไทย</span>' + icon('check').replace('<svg', '<svg class="menu-check"') + '</button>' +
+            '<button type="button" class="menu-item" role="menuitemradio" data-lang="en" aria-checked="' + (lang === 'en') + '"><span class="menu-label">English</span>' + icon('check').replace('<svg', '<svg class="menu-check"') + '</button>' +
+          '</div></div>' +
+        '<button type="button" class="menu-item" role="menuitem" data-mi="feedback">' + icon('message') + '<span class="menu-label">' + T('ส่งความคิดเห็น') + '</span></button>' +
+        '<div class="menu-sep" role="separator"></div>' +
+        '<button type="button" class="menu-item" role="menuitem" data-mi="logout">' + icon('logout') + '<span class="menu-label">' + T('ออกจากระบบ') + '</span></button>';
+      el = document.createElement('div');
+      el.className = 'menu' + (isSheet() ? ' is-sheet' : '');
+      el.id = 'account-menu';
+      el.setAttribute('role', 'menu');
+      el.setAttribute('aria-label', T('เมนูบัญชี'));
+      el.innerHTML = html;
+      back = document.createElement('div');
+      back.className = 'menu-backdrop';
+      back.addEventListener('mousedown', function () { close(false); });
+      document.body.appendChild(back);
+      document.body.appendChild(el);
+    }
+    function position() {
+      if (isSheet()) return;
+      var r = opener.getBoundingClientRect();
+      el.style.left = Math.max(8, r.left) + 'px';
+      el.style.width = Math.max(r.width, 248) + 'px';
+      el.style.bottom = (window.innerHeight - r.top + 8) + 'px';
+    }
+    function openSub(focusFirst) {
+      var trigger = el.querySelector('[data-mi="lang"]');
+      sub = el.querySelector('#lang-menu');
+      sub.hidden = false;
+      trigger.setAttribute('aria-expanded', 'true');
+      if (focusFirst) focusItem(items(sub), 0);
+    }
+    function closeSub(focusTrigger) {
+      if (!sub) return;
+      sub.hidden = true;
+      var trigger = el.querySelector('[data-mi="lang"]');
+      trigger.setAttribute('aria-expanded', 'false');
+      sub = null;
+      if (focusTrigger) trigger.focus();
+    }
+    function activate(b) {
+      var mi = b.getAttribute('data-mi'), lg = b.getAttribute('data-lang');
+      if (lg) {
+        if (lg === SSP.i18n.lang()) { close(true); return; }
+        b.classList.add('is-loading'); b.setAttribute('aria-busy', 'true');
+        SSP.i18n.set(lg);
+        return;
+      }
+      if (mi === 'lang') { if (sub) closeSub(true); else openSub(true); return; }
+      close(mi !== 'settings');
+      if (mi === 'settings') SSP.router.go('settings');
+      if (mi === 'feedback') openFeedback();
+      if (mi === 'logout') logout();
+    }
+    function onKey(e) {
+      if (!el) return;
+      var inSub = sub && sub.contains(document.activeElement);
+      var list = items(inSub ? sub : el);
+      var i = list.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown') { e.preventDefault(); focusItem(list, i + 1); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); focusItem(list, i - 1); }
+      else if (e.key === 'Home') { e.preventDefault(); focusItem(list, 0); }
+      else if (e.key === 'End') { e.preventDefault(); focusItem(list, list.length - 1); }
+      else if (e.key === 'ArrowRight' && document.activeElement.getAttribute('data-mi') === 'lang') { e.preventDefault(); openSub(true); }
+      else if (e.key === 'ArrowLeft' || e.key === 'Escape') {
+        e.preventDefault(); e.stopPropagation();
+        if (inSub) closeSub(true); else close(true);
+      }
+      else if (e.key === 'Tab') close(false);
+    }
+    function open(btn, where) {
+      if (el) close(false);
+      opener = btn;
+      build();
+      position();
+      document.querySelectorAll('[data-account]').forEach(function (b) { b.setAttribute('aria-expanded', b === btn ? 'true' : 'false'); });
+      el.addEventListener('click', function (e) { var b = e.target.closest('.menu-item'); if (b) activate(b); });
+      el.addEventListener('keydown', onKey);
+      var list = items(el);
+      focusItem(list, where === 'last' ? list.length - 1 : 0);
+    }
+    function close(returnFocus) {
+      if (!el) return;
+      el.remove(); back.remove(); el = back = sub = null;
+      document.querySelectorAll('[data-account]').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); });
+      if (returnFocus && opener && document.contains(opener)) opener.focus();
+    }
+    window.addEventListener('resize', function () { if (el) close(false); });
+    window.addEventListener('hashchange', function () { if (el) close(false); });
+    return { open: open, close: close, isOpen: function () { return !!el; } };
+  })();
+
+  /** ส่งความคิดเห็น — บันทึกผ่าน Store */
+  function openFeedback() {
+    var T = SSP.t;
+    var m = modal({
+      title: T('ส่งความคิดเห็น'),
+      body: '<form class="stack" novalidate>' +
+        '<div class="field"><label for="fb-text">' + T('ความคิดเห็นหรือปัญหาที่พบ') + '</label>' +
+          '<textarea class="textarea" id="fb-text" name="text" rows="5" maxlength="2000" required></textarea></div>' +
+        '<div class="form-actions"><button type="button" class="btn" data-close>' + T('ยกเลิก') + '</button><button type="submit" class="btn btn-primary">' + T('ส่ง') + '</button></div></form>'
+    });
+    var form = m.el.querySelector('form');
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var text = form.elements.text.value.trim();
+      var btn = form.querySelector('[type="submit"]');
+      if (!text) { showErrors(form, { text: T('กรุณาพิมพ์ความคิดเห็นก่อนส่ง') }); flashError(btn); return; }
+      setLoading(btn, true);
+      setTimeout(function () {
+        var list = Store.get('feedback', []);
+        list.push({ id: Store.uid('fb'), text: text, at: new Date().toISOString(), lang: SSP.i18n.lang(), route: SSP.router.currentName() });
+        if (!Store.set('feedback', list)) { setLoading(btn, false); flashError(btn); return; }
+        m.close();
+        toast(T('ขอบคุณสำหรับความคิดเห็น'), 'success');
+      }, 300);
+    });
+  }
+
+  /* ---------------- ธีมมืด / สว่าง ---------------- */
+  SSP.theme = {
+    get: function () { return Store.get('theme', 'dark', { global: true }) === 'light' ? 'light' : 'dark'; },
+    set: function (name) {
+      name = name === 'light' ? 'light' : 'dark';
+      Store.set('theme', name, { global: true });
+      var root = document.documentElement;
+      root.classList.add('theme-switching');
+      root.setAttribute('data-theme', name);
+      clearTimeout(SSP.theme._t);
+      SSP.theme._t = setTimeout(function () { root.classList.remove('theme-switching'); }, 260);
+      SSP.app.redrawCharts();
+    }
+  };
+
+  /* Ctrl+, เปิดหน้าตั้งค่าได้จากทุกหน้า */
+  document.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key === ',' && SSP.auth.current) {
+      e.preventDefault();
+      accountMenu.close(false);
+      SSP.router.go('settings');
+    }
+  });
 
   function onRoute(name) {
     document.querySelectorAll('[data-route]').forEach(function (a) {
@@ -602,10 +794,15 @@
     if (!location.hash || !SSP.router.has(SSP.router.parse().name)) location.replace('#/dashboard');
     SSP.router.render();
     if (SSP.pomodoro) SSP.pomodoro.startTicker();
+    if (SSP.streak) SSP.streak.watch();
     if (welcome) toast(welcome, 'success');
   }
 
-  SSP.app = { onRoute: onRoute, startApp: startApp };
+  SSP.app = {
+    onRoute: onRoute, startApp: startApp, updateStreakNav: updateStreakNav, logout: logout,
+    /** วาดหน้าปัจจุบันใหม่หลังเปลี่ยนธีม (กราฟ SVG อ่านสีจาก CSS อยู่แล้ว แต่วาดใหม่เพื่อความชัวร์) */
+    redrawCharts: function () { if (SSP.auth.current && SSP.router.currentName()) SSP.router.refresh(); }
+  };
 
   /* =========================================================
      เริ่มแอป

@@ -287,3 +287,67 @@
 .input-wrap { position: relative; }
 .input-wrap .input { padding-right: calc(var(--touch-target) + var(--space-1a)); }
 .input-addon { position: absolute; right: var(--space-1); top: 50%; transform: translateY(-50%); }
+
+/* =========================================================
+   เมนูบัญชี (popover / bottom sheet บนมือถือ)
+   ========================================================= */
+.account-btn {
+  display: flex; align-items: center; gap: var(--space-2); width: 100%; min-width: 0;
+  padding: var(--space-1a); border: 1px solid transparent; border-radius: var(--radius-input);
+  background: transparent; text-align: left;
+  transition: background var(--motion-instant) var(--ease-out), border-color var(--motion-instant) var(--ease-out);
+}
+.account-btn:hover { background: var(--color-surface-raised); }
+.account-btn:active { background: var(--color-neutral-soft); }
+.account-btn[aria-expanded="true"] { background: var(--color-surface-raised); border-color: var(--color-border-default); }
+.account-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.account-btn .account-text { min-width: 0; flex: 1; }
+.account-btn .account-name { font-size: var(--font-size-sm); }
+.account-btn .account-email { font-size: var(--font-size-xs); color: var(--color-text-secondary); }
+.account-btn > svg { width: 16px; height: 16px; flex: none; color: var(--color-text-secondary); }
+.account-avatar-btn { display: none; padding: 0; border: 0; background: transparent; border-radius: var(--radius-pill); }
+.account-avatar-btn .avatar { width: var(--touch-target); height: var(--touch-target); }
+.account-avatar-btn:hover .avatar { border-color: var(--color-border-strong); }
+
+.menu-backdrop { position: fixed; inset: 0; z-index: 60; }
+.menu {
+  position: fixed; z-index: 61; min-width: 248px; max-width: calc(100vw - 2 * var(--space-2a));
+  padding: var(--space-1a); border-radius: var(--radius-input);
+  background: var(--color-surface-muted); border: 1px solid var(--color-border-default);
+  box-shadow: var(--shadow-popover);
+  animation: menu-in var(--motion-instant) var(--ease-out) both;
+}
+@keyframes menu-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.menu-header { padding: var(--space-1a) var(--space-2); font-size: var(--font-size-xs); color: var(--color-text-secondary); }
+.menu-item {
+  display: flex; align-items: center; gap: var(--space-2); width: 100%;
+  min-height: 40px; padding: 0 var(--space-2); border: 0; border-radius: var(--radius-input);
+  background: transparent; color: var(--color-text-primary); font-size: var(--font-size-sm); text-align: left;
+}
+.menu-item > svg { width: 18px; height: 18px; flex: none; color: var(--color-text-secondary); }
+.menu-item:hover, .menu-item:focus-visible, .menu-item[aria-expanded="true"] { background: var(--color-surface-raised); }
+.menu-item:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -2px; }
+.menu-item:active { background: var(--color-neutral-soft); }
+.menu-item:disabled { opacity: 0.5; cursor: not-allowed; }
+.menu-item.is-loading { pointer-events: none; opacity: 0.6; }
+.menu-item .menu-label { flex: 1; min-width: 0; }
+.menu-item kbd { font-family: inherit; font-size: var(--font-size-xs); color: var(--color-text-secondary); }
+.menu-item .menu-check { width: 18px; height: 18px; color: var(--color-accent); }
+.menu-item[aria-checked="false"] .menu-check { visibility: hidden; }
+.menu-sep { height: 1px; margin: var(--space-1) var(--space-1a); background: var(--color-border-default); }
+.menu-sub-wrap { position: relative; }
+.menu-sub { position: absolute; left: calc(100% + var(--space-1a)); bottom: 0; top: auto; min-width: 180px; }
+
+@media (max-width: 767px) {
+  .account-avatar-btn { display: inline-flex; }
+  .menu-backdrop { background: var(--color-surface-overlay); }
+  .menu.is-sheet {
+    inset: auto 0 0 0 !important; width: 100%; max-width: none; min-width: 0;
+    border-radius: var(--radius-card) var(--radius-card) 0 0; border-bottom: 0;
+    padding: var(--space-2a) var(--space-2a) calc(var(--space-2a) + env(safe-area-inset-bottom, 0px));
+    animation-name: sheet-in;
+  }
+  .menu.is-sheet .menu-item { min-height: var(--touch-target); }
+  .menu.is-sheet .menu-sub { position: static; box-shadow: none; border: 0; padding: 0 0 0 var(--space-3); background: transparent; animation: none; min-width: 0; }
+  @keyframes sheet-in { from { transform: translateY(100%); } to { transform: none; } }
+}

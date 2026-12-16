@@ -59,6 +59,12 @@
             num('long', 'พักยาว', s.pomodoro.long, 1, 120, 1) + num('longEvery', 'พักยาวทุกกี่รอบ', s.pomodoro.longEvery, 1, 12, 1) +
             '<div class="form-actions full" style="margin-top:0"><button type="submit" class="btn btn-primary">บันทึก</button></div>' +
           '</form></section>' +
+        '<section class="card" aria-labelledby="ap-h"><div class="card-head"><h2 class="card-title" id="ap-h">' + icon('sparkle') + 'รูปลักษณ์</h2></div>' +
+          '<div class="field"><span class="field-label" id="theme-l">ธีม</span>' +
+          '<div class="segmented" role="group" aria-labelledby="theme-l">' +
+            '<button type="button" data-action="theme" data-id="dark" aria-pressed="' + (SSP.theme.get() === 'dark') + '">มืด</button>' +
+            '<button type="button" data-action="theme" data-id="light" aria-pressed="' + (SSP.theme.get() === 'light') + '">สว่าง</button></div>' +
+          '<p class="field-hint">บันทึกไว้ในเบราว์เซอร์นี้ และใช้ตั้งแต่เปิดหน้าครั้งถัดไป</p></div></section>' +
         '<section class="card" aria-labelledby="a-h"><div class="card-head"><h2 class="card-title" id="a-h">' + icon('settings') + 'บัญชี</h2>' + (user.demo ? '<span class="badge badge-warning">บัญชีตัวอย่าง</span>' : '') + '</div>' +
           '<form class="stack" data-form="profile" novalidate>' +
             '<div class="field"><label for="st-name">ชื่อที่แสดง</label><input class="input" id="st-name" name="name" maxlength="40" value="' + esc(user.name) + '"></div>' +
@@ -120,7 +126,8 @@
         ui.toast('คืนค่าน้ำหนักเริ่มต้นแล้ว');
         SSP.router.refresh();
       }
-      if (b.getAttribute('data-action') === 'logout') document.querySelector('[data-logout]').click();
+      if (b.getAttribute('data-action') === 'theme') { SSP.theme.set(b.getAttribute('data-id')); return; }
+      if (b.getAttribute('data-action') === 'logout') SSP.app.logout();
     });
   }
 
