@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Smart Study Planner — จัดตารางอ่านหนังสือด้วยค่าเฉลี่ยถ่วงน้ำหนัก และวางรอบทบทวนตามเส้นโค้งการลืม">
+  <meta name="theme-color" content="black">
+  <title>Smart Study Planner</title>
+
+  <!-- CDN เดียวที่ใช้: Google Fonts (Figtree + Noto Sans Thai สำหรับอักษรไทย) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Noto+Sans+Thai:wght@400;500;600&display=swap">
+
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+</head>
+<body>
+  <div id="root">
+    <noscript><p style="padding:2rem">กรุณาเปิด JavaScript เพื่อใช้งาน Smart Study Planner</p></noscript>
+  </div>
+
+  <!-- แจ้งเตือนชั่วคราว และพื้นที่ประกาศสำหรับโปรแกรมอ่านหน้าจอ -->
+  <div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>
+  <div id="live-assertive" class="sr-only" role="alert" aria-live="assertive"></div>
+
+  <!-- โหลดแบบ classic script ตามลำดับ (ไม่ใช้ ES modules เพื่อให้เปิดผ่าน file:// ได้) -->
+  <script src="js/storage.js"></script>
+  <script src="js/math.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/seed.js"></script>
+  <script src="js/router.js"></script>
+  <script src="js/pages/dashboard.js"></script>
+  <script src="js/pages/tasks.js"></script>
+  <script src="js/pages/plan.js"></script>
+  <script src="js/pages/calendar.js"></script>
+  <script src="js/pages/stats.js"></script>
+  <script src="js/pages/flashcards.js"></script>
+  <script src="js/pages/files.js"></script>
+  <script src="js/pages/settings.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

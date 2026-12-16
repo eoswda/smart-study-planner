@@ -1,0 +1,155 @@
+/* base.css — reset, ตัวอักษร, focus, motion พื้นฐาน, โครงแอป */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--color-surface-base);
+  color: var(--color-text-primary);
+  font-family: var(--font-family);
+  font-size: var(--font-size-md);
+  line-height: var(--line-height-body);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, p { margin: 0; }
+h1, h2, h3 { line-height: var(--line-height-tight); font-weight: var(--font-weight-semibold); }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+img, svg { display: block; max-width: 100%; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: var(--color-accent); }
+table { border-collapse: collapse; width: 100%; }
+
+/* focus ring: ไม่ใช้ outline:none โดยไม่มีตัวแทน — ใช้ outline สีเดียวกับ accent */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+:focus:not(:focus-visible) { outline: none; }
+
+.sr-only {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+.skip-link {
+  position: absolute; left: var(--space-2); top: -100px; z-index: 100;
+  background: var(--color-accent); color: var(--color-text-on-accent);
+  padding: var(--space-1a) var(--space-2a); border-radius: var(--radius-pill);
+}
+.skip-link:focus { top: var(--space-2); }
+
+.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.wrap { overflow-wrap: anywhere; word-break: break-word; }
+.muted { color: var(--color-text-secondary); }
+.tabular { font-variant-numeric: tabular-nums; }
+
+/* ---------------- โครงแอป ---------------- */
+.app-shell { min-height: 100vh; }
+
+.sidebar {
+  position: fixed; inset: 0 auto 0 0; width: var(--sidebar-width);
+  display: flex; flex-direction: column; gap: var(--space-2b);
+  padding: var(--space-2b) var(--space-2a);
+  border-right: 1px solid var(--color-border-default);
+  background: var(--color-surface-base);
+  z-index: 20;
+}
+.brand { display: flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-1a); font-weight: var(--font-weight-semibold); }
+.brand-mark {
+  width: 32px; height: 32px; border-radius: var(--radius-pill);
+  display: grid; place-items: center;
+  background: var(--color-accent-soft); color: var(--color-accent);
+  box-shadow: var(--shadow-glow);
+}
+.nav-list { display: flex; flex-direction: column; gap: var(--space-1); }
+.nav-link {
+  display: flex; align-items: center; gap: var(--space-2);
+  min-height: var(--touch-target); padding: 0 var(--space-2a);
+  border-radius: var(--radius-pill);
+  color: var(--color-text-secondary); text-decoration: none;
+  font-size: var(--font-size-sm); font-weight: var(--font-weight-medium);
+  transition: background var(--motion-instant) var(--ease-out), color var(--motion-instant) var(--ease-out);
+}
+.nav-link svg { width: 20px; height: 20px; flex: none; }
+.nav-link:hover { background: var(--color-surface-raised); color: var(--color-text-primary); }
+.nav-link:active { background: var(--color-neutral-soft); }
+.nav-link[aria-current="page"] { background: var(--color-surface-raised); color: var(--color-text-primary); box-shadow: inset 0 0 0 1px var(--color-border-default); }
+.sidebar-foot { margin-top: auto; display: flex; flex-direction: column; gap: var(--space-2); }
+.user-chip { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-1a); min-width: 0; }
+.avatar {
+  width: 36px; height: 36px; flex: none; border-radius: var(--radius-pill);
+  display: grid; place-items: center; font-size: var(--font-size-sm); font-weight: var(--font-weight-semibold);
+  background: var(--color-surface-raised); border: 1px solid var(--color-border-default);
+}
+
+.main {
+  margin-left: var(--sidebar-width);
+  min-height: 100vh;
+  padding: var(--space-3) var(--space-3) var(--space-5);
+  position: relative;
+}
+.main::before { /* glow อ่อนๆ ด้านบน */
+  content: ""; position: fixed; inset: 0 0 auto var(--sidebar-width); height: 360px;
+  background: var(--gradient-accent-glow); pointer-events: none; z-index: 0;
+}
+.main > * { position: relative; z-index: 1; }
+.page { max-width: 1160px; margin: 0 auto; }
+
+.topbar { display: flex; justify-content: flex-end; align-items: center; gap: var(--space-2); max-width: 1160px; margin: 0 auto var(--space-2b); }
+
+.bottom-nav { display: none; }
+
+/* page transition: fade + เลื่อนขึ้นเล็กน้อย */
+.page-enter { animation: page-in var(--motion-fast) var(--ease-out) both; }
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------------- Responsive ---------------- */
+@media (max-width: 1023px) {
+  :root { --sidebar-width: 216px; }
+  .main { padding: var(--space-2b) var(--space-2b) var(--space-5); }
+}
+
+@media (max-width: 767px) {
+  .sidebar { display: none; }
+  .main { margin-left: 0; padding: var(--space-2a) var(--space-2a) calc(var(--bottom-nav-height) + var(--space-3)); }
+  .main::before { left: 0; }
+  .topbar { justify-content: space-between; margin-bottom: var(--space-2a); }
+  .bottom-nav {
+    display: flex; position: fixed; inset: auto 0 0 0; z-index: 30;
+    height: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: var(--color-surface-base); border-top: 1px solid var(--color-border-default);
+  }
+  .bottom-nav ul { display: flex; flex: 1; }
+  .bottom-nav li { flex: 1 1 0; min-width: 0; }
+  .bottom-nav a, .bottom-nav button {
+    width: 100%; border: 0; background: transparent;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    min-height: var(--bottom-nav-height); padding: 0 var(--space-1);
+    color: var(--color-text-secondary); text-decoration: none; font-size: var(--font-size-2xs);
+    transition: color var(--motion-instant) var(--ease-out);
+  }
+  .bottom-nav a svg, .bottom-nav button svg { width: 20px; height: 20px; }
+  .bottom-nav a:hover, .bottom-nav button:hover { color: var(--color-text-primary); }
+  .bottom-nav a:focus-visible, .bottom-nav button:focus-visible { outline-offset: -4px; }
+  .bottom-nav [aria-current="page"] { color: var(--color-text-primary); }
+  .bottom-nav [aria-current="page"] svg { color: var(--color-accent); }
+}
+
+/* ปิด motion ทั้งหมดเมื่อผู้ใช้ตั้ง prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,85 @@
+/* =========================================================
+   tokens.css — Design tokens (สไตล์ Astra AI: มืด เรียบ โปร่ง)
+   ไฟล์นี้เป็นที่เดียวที่อนุญาตให้มีค่าสี hex
+   คอมโพเนนต์ทุกตัวต้องเรียกผ่าน var(--...) เท่านั้น
+   ========================================================= */
+:root {
+  color-scheme: dark;
+
+  /* ---------- สีข้อความ ---------- */
+  --color-text-primary: #ffffff;
+  --color-text-secondary: #999999;   /* 7.4:1 บนพื้นดำ */
+  --color-text-tertiary: #aaaaaa;    /* 8.9:1 บนพื้นดำ */
+  --color-text-on-accent: #000000;
+
+  /* ---------- พื้นผิว ---------- */
+  --color-surface-base: #000000;
+  --color-surface-muted: #0d0d0d;
+  --color-surface-raised: #141414;   /* hover / input */
+  --color-surface-overlay: rgba(0, 0, 0, 0.72);
+
+  /* ---------- เส้นขอบ ---------- */
+  --color-border-default: #262e36;   /* เส้นตกแต่งของการ์ด */
+  --color-border-strong: #66717c;    /* ขอบของ control ≥ 3:1 บนพื้นดำ */
+
+  /* ---------- Accent (1 สี) ใช้กับ CTA หลัก, focus ring, progress เท่านั้น ---------- */
+  --color-accent: #9fadff;           /* 9.6:1 บนพื้นดำ */
+  --color-accent-hover: #c3cbff;
+  --color-accent-active: #8494f5;
+  --color-accent-soft: rgba(159, 173, 255, 0.14);
+  --color-accent-glow: rgba(159, 173, 255, 0.28);
+  --gradient-accent-glow: radial-gradient(60% 60% at 50% 0%, rgba(159, 173, 255, 0.22) 0%, rgba(159, 173, 255, 0) 100%);
+
+  /* ---------- สีสถานะ (ผ่าน AA บนพื้นดำ) ---------- */
+  --color-success: #5ee39a;          /* 12.0:1 */
+  --color-warning: #fcc75a;          /* 13.0:1 */
+  --color-danger: #ff8a8a;           /* 8.4:1 */
+  --color-success-soft: rgba(94, 227, 154, 0.14);
+  --color-warning-soft: rgba(252, 199, 90, 0.14);
+  --color-danger-soft: rgba(255, 138, 138, 0.14);
+  --color-neutral-soft: rgba(255, 255, 255, 0.08);
+  --color-skeleton: rgba(255, 255, 255, 0.06);
+  --color-skeleton-shine: rgba(255, 255, 255, 0.12);
+
+  /* ---------- ระยะห่าง (สเกลเดียวทั้งระบบ ทุกขั้นหาร 4 ลงตัว) ---------- */
+  --space-1: 4px;
+  --space-1a: 8px;
+  --space-2: 12px;
+  --space-2a: 16px;
+  --space-2b: 24px;
+  --space-3: 32px;
+  --space-4: 48px;
+  --space-5: 64px;
+
+  /* ---------- มุมโค้ง ---------- */
+  --radius-pill: 9999px;
+  --radius-card: 20px;
+  --radius-input: 12px;
+
+  /* ---------- Motion ---------- */
+  --motion-instant: 200ms;
+  --motion-fast: 500ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* ---------- ตัวอักษร ---------- */
+  --font-family: "Figtree", "Noto Sans Thai", system-ui, sans-serif;
+  --font-size-2xs: 11px;
+  --font-size-xs: 12px;
+  --font-size-sm: 14px;
+  --font-size-md: 16px;
+  --font-size-lg: 24px;   /* ขั้นกลางสำหรับหัวการ์ด/หัวหน้า */
+  --font-size-xl: 32px;   /* ขั้นกลางสำหรับหัวหน้าบนมือถือ */
+  --font-size-display: 56px;
+  --line-height-body: 1.6;
+  --line-height-tight: 1.2;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+
+  /* ---------- อื่นๆ ---------- */
+  --focus-ring: 0 0 0 2px var(--color-surface-base), 0 0 0 4px var(--color-accent);
+  --shadow-glow: 0 0 32px var(--color-accent-glow);
+  --sidebar-width: 248px;
+  --bottom-nav-height: 64px;
+  --touch-target: 44px;
+}
