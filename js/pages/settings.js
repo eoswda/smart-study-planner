@@ -14,7 +14,21 @@
       return '<div class="field"><label for="st-' + name + '">' + label + '</label><input class="input" id="st-' + name + '" name="' + name + '" type="number" min="' + min + '" max="' + max + '" step="' + step + '" inputmode="decimal" value="' + value + '">' + (hint ? '<p class="field-hint">' + hint + '</p>' : '') + '</div>';
     }
 
+    /** ช่องเลือกเปอร์เซ็นต์ — เก็บค่าจริงเป็นทศนิยม (เช่น 50% = 0.5) สูตรเดิมไม่เปลี่ยน */
+    function pctSelect(name, label, value, options, hint) {
+      var cur = Math.round(value * 100);
+      if (options.every(function (o) { return o[0] !== cur; })) options = options.concat([[cur, cur + '% (ค่าเดิม)']]);
+      return '<div class="field"><label for="st-' + name + '">' + label + '</label><select class="select" id="st-' + name + '" name="' + name + '"' + (hint ? ' aria-describedby="st-' + name + '-hint"' : '') + '>' +
+        options.map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === cur ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') +
+        '</select>' + (hint ? '<p class="field-hint" id="st-' + name + '-hint">' + hint + '</p>' : '') + '</div>';
+    }
+    var WEIGHT_OPTS = [];
+    for (var p = 0; p <= 100; p += 10) WEIGHT_OPTS.push([p, p + '%']);
+    var RSTAR_OPTS = [[50, '50% — ทบทวนห่าง (เสี่ยงลืม)'], [60, '60%'], [70, '70% — แนะนำ'], [80, '80%'], [90, '90% — ทบทวนถี่ (จำแม่น)'], [95, '95%']];
+    function pct(x) { return Math.round(x * 100) + '%'; }
+
     var calc = '<div class="calc-block"><p class="calc-formula">x̄_w = Σ(w_i · x_i) / Σ w_i</p>' +
+      '<p class="calc-step">หน้านี้แสดงเป็น % แต่ในสูตรใช้ทศนิยม: ' + pct(w.exam) + ' = ' + w.exam + ', ' + pct(w.difficulty) + ' = ' + w.difficulty + ', ' + pct(w.credit) + ' = ' + w.credit + '</p>' +
       '<p class="calc-step">Σw = ' + w.exam + ' + ' + w.difficulty + ' + ' + w.credit + ' = ' + n(sumW, 2) + '</p>' +
       '<p class="calc-step">สัดส่วนจริงของแต่ละเกณฑ์ = w / Σw → ใกล้สอบ ' + n(w.exam / sumW * 100, 1) + '% · ยาก ' + n(w.difficulty / sumW * 100, 1) + '% · น้ำหนักคะแนน ' + n(w.credit / sumW * 100, 1) + '%</p></div>' +
       '<div class="calc-block"><p class="calc-formula">t = −S · ln(R*)</p><p class="calc-step">R* = ' + s.rStar + ', S = 1 → t = −1 × ln(' + s.rStar + ') = <span class="calc-result">' + n(M.nextReviewDays(1, s.rStar), 4) + ' วัน</span></p>' +
@@ -26,15 +40,17 @@
       '<div class="grid grid-2">' +
         '<section class="card" aria-labelledby="w-h"><div class="card-head"><h2 class="card-title" id="w-h">' + icon('target') + 'น้ำหนักเกณฑ์ (w)</h2>' + ui.calcButton('settings') + '</div>' +
           '<form class="stack" data-form="weights" novalidate>' +
-            num('exam', 'ความใกล้วันสอบ', w.exam, 0, 1, 0.05) +
-            num('difficulty', 'ความยาก', w.difficulty, 0, 1, 0.05) +
-            num('credit', 'น้ำหนักคะแนนของวิชา', w.credit, 0, 1, 0.05) +
-            '<p class="field-hint">ค่าเริ่มต้น 0.5 / 0.3 / 0.2 · ผลรวมไม่จำเป็นต้องเท่ากับ 1 เพราะสูตรหารด้วย Σw</p>' +
+            '<p class="field-hint">แอปใช้ 3 เรื่องนี้ตัดสินว่าควรอ่านวิชาไหนก่อน เรื่องที่ได้ % มากจะมีผลมาก ทั้ง 3 ช่องต้องรวมกันได้ 100%</p>' +
+            pctSelect('exam', 'ความใกล้วันสอบ', w.exam, WEIGHT_OPTS) +
+            pctSelect('difficulty', 'ความยากของวิชา', w.difficulty, WEIGHT_OPTS) +
+            pctSelect('credit', 'น้ำหนักคะแนนของวิชา', w.credit, WEIGHT_OPTS) +
+            '<p class="field-hint" data-wsum aria-live="polite"></p>' +
+            '<p class="field-hint">ค่าเริ่มต้น 50% / 30% / 20%</p>' +
             '<div class="form-actions" style="margin-top:0"><button type="button" class="btn" data-action="reset-weights">คืนค่าเริ่มต้น</button><button type="submit" class="btn btn-primary">บันทึก</button></div>' +
           '</form>' + ui.calcPanel('settings', calc) + '</section>' +
         '<section class="card" aria-labelledby="r-h"><div class="card-head"><h2 class="card-title" id="r-h">' + icon('brain') + 'เกณฑ์ความจำ (R*)</h2></div>' +
           '<form class="stack" data-form="rstar" novalidate>' +
-            num('rStar', 'R* (0.50–0.95)', s.rStar, 0.5, 0.95, 0.05, 'เมื่อความจำ R(t) ลดลงถึงค่านี้ ระบบจะนัดทบทวน ค่าเริ่มต้น 0.7') +
+            pctSelect('rStar', 'เตือนให้ทบทวนเมื่อความจำเหลือ', s.rStar, RSTAR_OPTS, 'อ่านแล้วจะค่อยๆ ลืม เมื่อความจำลดลงถึงค่านี้ แอปจะนัดทบทวน ค่าเริ่มต้น 70%') +
             '<div class="form-actions" style="margin-top:0"><button type="submit" class="btn btn-primary">บันทึก</button></div>' +
           '</form></section>' +
         '<section class="card" aria-labelledby="p-h"><div class="card-head"><h2 class="card-title" id="p-h">' + icon('clock') + 'Pomodoro (นาที)</h2></div>' +
@@ -53,18 +69,29 @@
       '</div>';
     outlet.appendChild(root);
 
+    // แสดงผลรวม % ของน้ำหนักทันทีที่เปลี่ยนค่า
+    var wForm = root.querySelector('[data-form="weights"]');
+    function updateSum() {
+      var t = ['exam', 'difficulty', 'credit'].reduce(function (a, k) { return a + Number(wForm.elements[k].value); }, 0);
+      var el = wForm.querySelector('[data-wsum]');
+      el.textContent = t === 100 ? 'รวม 100% ✓' : 'รวม ' + t + '% — ต้องรวมกันได้ 100% (' + (t < 100 ? 'ขาดอีก ' + (100 - t) : 'เกินมา ' + (t - 100)) + '%)';
+      el.style.color = t === 100 ? 'var(--color-success)' : 'var(--color-warning)';
+    }
+    wForm.addEventListener('change', updateSum);
+    updateSum();
+
     root.addEventListener('submit', function (e) {
       e.preventDefault();
       var f = e.target, kind = f.getAttribute('data-form'), v = ui.formData(f), errors = {};
       var st = data.settings();
       if (kind === 'weights') {
-        ['exam', 'difficulty', 'credit'].forEach(function (k) { var x = Number(v[k]); if (v[k] === '' || isNaN(x) || x < 0 || x > 1) errors[k] = 'ใส่ค่า 0–1'; });
-        if (!Object.keys(errors).length && Number(v.exam) + Number(v.difficulty) + Number(v.credit) <= 0) errors.exam = 'ผลรวมของน้ำหนักต้องมากกว่า 0';
+        var total = Number(v.exam) + Number(v.difficulty) + Number(v.credit);
+        if (total !== 100) errors.exam = 'ทั้ง 3 ช่องต้องรวมกันได้ 100% (ตอนนี้ ' + total + '%)';
         if (!ui.showErrors(f, errors)) return;
-        st.weights = { exam: Number(v.exam), difficulty: Number(v.difficulty), credit: Number(v.credit) };
+        st.weights = { exam: Number(v.exam) / 100, difficulty: Number(v.difficulty) / 100, credit: Number(v.credit) / 100 };
       } else if (kind === 'rstar') {
-        var r = Number(v.rStar);
-        if (!(r >= 0.5 && r <= 0.95)) errors.rStar = 'ใส่ค่า 0.50–0.95';
+        var r = Number(v.rStar) / 100;
+        if (!(r >= 0.5 && r <= 0.95)) errors.rStar = 'เลือกค่า 50%–95%';
         if (!ui.showErrors(f, errors)) return;
         st.rStar = r;
       } else if (kind === 'pomo') {
